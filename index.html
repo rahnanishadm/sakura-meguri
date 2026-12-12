@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakura Meguri 桜めぐり — Wander among the blossoms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#4A1829; --indigo-deep:#2E0E1A; --sakura:#E7A9BC; --sakura-deep:#C97C94;
+    --washi:#FBF6F7; --washi-deep:#F1E6EA; --ink:#2B1D23; --ink-soft:#7A6670;
+    --gold:#9C4F6A; --line:#E3D2D9; --leaf:#5F7A62; --danger:#A8434F;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--washi); color:var(--ink); font-family:'Zen Kaku Gothic New',sans-serif;}
+  body{min-height:100vh; padding-bottom:78px;}
+  header.top{ background:var(--indigo); color:var(--washi); padding:16px 18px 10px; position:sticky; top:0; z-index:20; border-bottom:3px solid var(--gold); }
+  header.top .name{ font-size:11px; letter-spacing:.04em; color:var(--sakura); margin:0 0 2px; font-weight:700; }
+  header.top .name-jp{ font-size:10px; color:#EBD9E0; margin:0 0 6px; font-family:'Shippori Mincho',serif; }
+  header.top h1{ font-family:'Shippori Mincho',serif; font-weight:700; font-size:20px; margin:0 0 2px; line-height:1.15; }
+  header.top .sub{ font-size:11.5px; color:#E9D3DB; margin:0; }
+  .day-rail{ display:flex; gap:8px; overflow-x:auto; padding:10px 16px 4px; background:var(--indigo); scrollbar-width:none; }
+  .day-rail::-webkit-scrollbar{display:none;}
+  .day-pill{ flex:0 0 auto; min-width:46px; text-align:center; padding:6px 5px 5px; border-radius:2px; border:1px solid rgba(255,255,255,.18); color:#EBD9E0; font-size:9.5px; cursor:pointer; background:transparent; }
+  .day-pill .num{ display:block; font-family:'Shippori Mincho',serif; font-size:14px; font-weight:700; }
+  .day-pill.active{ background:var(--sakura); border-color:var(--sakura); color:var(--indigo-deep); }
+  .day-pill.done .num::after{ content:' ✓'; font-size:9px; }
+  .day-pill.weekend{ border-color:#D98A3D; box-shadow: inset 0 -3px 0 #D98A3D; }
+  .day-pill.high{ border-color:#C0392B; box-shadow: inset 0 -3px 0 #C0392B; }
+  .crowd-banner{ padding:8px 10px; margin-bottom:12px; font-size:12px; font-weight:700; }
+  .crowd-banner.weekend{ background:#FCEEDD; color:#A5601C; border-left:3px solid #D98A3D; }
+  .crowd-banner.high{ background:#FBE4E1; color:#A5301F; border-left:3px solid #C0392B; }
+  main{ max-width:640px; margin:0 auto; padding:12px 15px 10px; }
+  .card{ background:#fff; border:1px solid var(--line); padding:15px 14px 13px; }
+  .card .place{ font-size:11px; color:var(--gold); font-weight:700; letter-spacing:.02em; margin:0 0 5px; }
+  .card h2{ font-family:'Shippori Mincho',serif; font-size:18px; margin:0 0 10px; line-height:1.3; }
+  ul.steps{ list-style:none; margin:0; padding:0; position:relative; }
+  ul.steps li{ position:relative; padding:0 0 14px 32px; border-left:2px solid var(--line); margin-left:9px; }
+  ul.steps li:last-child{ border-left:2px solid transparent; padding-bottom:0;}
+  ul.steps li .dot{ position:absolute; left:-9px; top:1px; width:15px; height:15px; border-radius:50%; background:#fff; border:2px solid var(--indigo); cursor:pointer; }
+  ul.steps li.checked .dot{ background:var(--sakura-deep); border-color:var(--sakura-deep); }
+  ul.steps li .time{ display:block; font-size:10.5px; font-weight:700; color:var(--gold); letter-spacing:.02em; margin-bottom:2px; }
+  ul.steps li label{ display:block; font-size:13.5px; line-height:1.4; cursor:pointer; }
+  ul.steps li.checked label{ color:var(--ink-soft); text-decoration:line-through; text-decoration-color:var(--line); }
+  ul.steps li .note{ display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px; font-style:italic; }
+  ul.steps li .cost{ display:inline-block; font-size:10px; background:var(--washi-deep); color:var(--danger); padding:1px 6px; margin-top:3px; font-weight:700; }
+  .notes-box{ margin-top:16px; }
+  .notes-box textarea{ width:100%; min-height:80px; resize:vertical; border:1px solid var(--line); background:var(--washi-deep); padding:10px 12px; font-family:inherit; font-size:13px; color:var(--ink); }
+  .notes-box .label{ font-size:11px; color:var(--ink-soft); margin-bottom:6px; display:block; }
+  nav.tabs{ position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-top:1px solid var(--line); z-index:30; overflow-x:auto; scrollbar-width:none; }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  nav.tabs button{ flex:0 0 auto; border:none; background:none; padding:8px 10px 6px; font-family:inherit; font-size:9px; color:var(--ink-soft); display:flex; flex-direction:column; align-items:center; gap:2px; }
+  nav.tabs button .ic{ font-size:15px; }
+  nav.tabs button.active{ color:var(--indigo); }
+  nav.tabs button.active .ic{ color:var(--sakura-deep); }
+  .section-title{ font-family:'Shippori Mincho',serif; font-size:17px; margin:3px 0 5px; }
+  .section-sub{ font-size:11.5px; color:var(--ink-soft); margin:0 0 12px; line-height:1.5; }
+  .pack-group{ margin-bottom:16px; }
+  .pack-group h3{ font-size:11px; letter-spacing:.03em; color:var(--gold); margin:0 0 7px; font-weight:700; }
+  .pack-item{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--washi-deep); font-size:13.5px; }
+  .pack-item input[type=checkbox]{ width:16px; height:16px; accent-color:var(--sakura-deep); flex:0 0 auto;}
+  .pack-item.checked span{ color:var(--ink-soft); text-decoration:line-through; text-decoration-color:var(--line); }
+  .info-card{ background:#fff; border:1px solid var(--line); padding:14px; margin-bottom:11px; }
+  .info-card h3{ font-family:'Shippori Mincho',serif; font-size:15px; margin:0 0 3px; color:var(--indigo); }
+  .info-card p{ font-size:12.5px; line-height:1.5; margin:0 0 5px; }
+  table{ width:100%; border-collapse:collapse; font-size:12px; }
+  table th, table td{ text-align:left; padding:5px 3px; border-bottom:1px solid var(--washi-deep); }
+  table th{ color:var(--gold); font-weight:700; font-size:10.5px; }
+  .phrase-box{ background:var(--washi-deep); padding:10px; margin:8px 0; border-left:3px solid var(--gold); }
+  .phrase-box .en{ display:block; font-size:13px; font-weight:700; color:var(--indigo); }
+  .phrase-box .jp{ display:block; font-size:12px; color:var(--ink); font-family:'Shippori Mincho',serif; margin:2px 0; }
+  .phrase-box .romaji{ display:block; font-size:11px; color:var(--ink-soft); font-style:italic; }
+  .flight-box{ background:var(--washi-deep); padding:10px; margin:8px 0; border-left:3px solid var(--leaf); }
+  .flight-box.onestop{ border-left-color:#2E8B57; }
+  .flight-box .label{ font-size:10px; color:var(--gold); font-weight:700; margin-bottom:4px; }
+  .flight-box .route{ font-size:12px; font-weight:700; color:var(--indigo); margin:3px 0; }
+  .flight-box .details{ font-size:11px; color:var(--ink-soft); margin:2px 0; }
+  .flight-box .price{ font-size:12px; font-weight:700; color:var(--danger); margin-top:4px; }
+  .do{ border-left:3px solid var(--leaf); padding-left:9px; margin:0 0 7px; font-size:12.5px; }
+  .dont{ border-left:3px solid var(--danger); padding-left:9px; margin:0 0 7px; font-size:12.5px; }
+  .shop-place{ padding:8px 0; border-bottom:1px solid var(--washi-deep); font-size:13px; line-height:1.4; }
+  header.top{ overflow:hidden; }
+  .petal{ position:absolute; top:-12px; width:9px; height:9px; background:#F6C1CC; border-radius:80% 0 80% 0; opacity:.75; animation:fall linear infinite; pointer-events:none; }
+  @keyframes fall{ to{ transform:translate(30px,160px) rotate(300deg); opacity:0; } }
+  @media print{ .petal{ display:none; } }
+  nav.tabs{ overflow:visible; justify-content:space-around; padding-bottom:env(safe-area-inset-bottom); }
+  nav.tabs button{ flex:1 1 0; font-size:10.5px; padding:9px 4px 7px; } nav.tabs button .ic{ font-size:20px; }
+  nav.tabs button.active,#moreBtn.active{ color:var(--indigo); font-weight:700; }
+  .more-sheet{ display:none; position:fixed; inset:0; z-index:40; }
+  .more-sheet.open{ display:block; }
+  .more-bg{ position:absolute; inset:0; background:rgba(21,34,52,.45); }
+  .more-panel{ position:absolute; left:0; right:0; bottom:0; background:var(--washi); border-radius:18px 18px 0 0; padding:14px 14px 22px; max-height:75vh; overflow:auto; border-top:3px solid var(--sakura); }
+  .more-title{ font-family:'Shippori Mincho',serif; font-weight:700; color:var(--indigo); margin:0 0 10px; text-align:center; }
+  .more-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .more-item{ background:#fff!important; border:1px solid var(--line)!important; border-radius:12px; padding:12px 2px 9px!important; font-size:11px!important; display:flex; flex-direction:column; align-items:center; gap:4px; font-family:inherit; color:var(--ink); }
+  .more-item.active{ border-color:var(--sakura-deep)!important; background:#FBEAF0!important; }
+  .more-item .ic{ font-size:22px!important; }
+
+  header.top{ position:relative!important; }
+  body{ padding-bottom:28px!important; }
+  .stick{ position:sticky; top:0; z-index:30; background:#FFFFFF; border-bottom:1px solid var(--line); }
+  nav.tabs{ position:static!important; display:flex!important; gap:8px; overflow-x:auto!important; padding:10px 12px 8px!important; background:transparent!important; border:none!important; scrollbar-width:none; }
+  nav.tabs::-webkit-scrollbar{ display:none; }
+  nav.tabs button{ flex:0 0 auto!important; flex-direction:row!important; align-items:center; gap:7px!important; padding:9px 14px!important; border-radius:999px!important; font-size:14px!important; font-weight:500; color:#5B4F45!important; white-space:nowrap; background:transparent!important; border:none; cursor:pointer; }
+  nav.tabs button .ic{ font-size:16px!important; color:inherit!important; }
+  nav.tabs button .bd{ font-size:11px; font-weight:700; background:#F1E6EA; color:#7A6670; padding:2px 8px; border-radius:999px; font-family:ui-monospace,Menlo,monospace; }
+  nav.tabs button.active{ background:#B03A5B!important; color:#fff!important; box-shadow:0 3px 8px rgba(200,80,107,.35); }
+  nav.tabs button.active .bd{ background:rgba(255,255,255,.25); color:#fff; }
+  .tabprog{ height:5px; margin:0 12px 8px; background:#F1E6EA; border-radius:4px; position:relative; overflow:hidden; }
+  .tabprog i{ position:absolute; top:0; bottom:0; left:0; width:30%; background:#C28AA0; border-radius:4px; }
+  .day-rail{ border-top:1px solid rgba(255,255,255,.1); }
+  .live-hero{ background:linear-gradient(135deg,#4A1829,#7A2A47 60%,#B03A5B); color:#fff; padding:16px; border-radius:14px; margin-bottom:12px; }
+  .live-hero .big{ font-family:'Shippori Mincho',serif; font-size:30px; font-weight:700; line-height:1.1; }
+  .live-hero .lbl{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; opacity:.75; }
+  .clock-row{ display:flex; gap:10px; margin-top:12px; }
+  .clock-row div{ flex:1; background:rgba(255,255,255,.12); border-radius:10px; padding:8px 10px; }
+  .clock-row b{ display:block; font-size:19px; font-variant-numeric:tabular-nums; }
+  .wx-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .wx{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .wx.focus{ border-color:#B03A5B; box-shadow:0 0 0 2px rgba(200,80,107,.15); }
+  .wx .city{ font-size:12px; font-weight:700; color:var(--indigo); } .wx .t{ font-size:24px; font-weight:700; } .wx .m{ font-size:11px; color:var(--ink-soft); line-height:1.4; }
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; margin:0 0 12px; }
+  .chip{ border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; font-size:12px; font-family:inherit; cursor:pointer; color:var(--ink); }
+  .chip.on{ background:#B03A5B; color:#fff; border-color:#B03A5B; }
+  .btn-link{ display:inline-block; background:#B03A5B; color:#fff!important; text-decoration:none; padding:8px 14px; border-radius:999px; font-size:12.5px; font-weight:700; margin:6px 8px 2px 0; }
+  .btn-link.alt{ background:#fff; color:var(--indigo)!important; border:1px solid var(--line); }
+  .pill-tag{ display:inline-block; font-size:10.5px; font-weight:700; background:#FBEAF0; color:#A33B55; padding:2px 9px; border-radius:999px; margin-right:5px; }
+  .stay-card{ border-left:4px solid #B03A5B; }
+
+  .fld{ display:block; font-size:12px; color:var(--ink-soft); margin:8px 0 0; }
+  .fld input{ display:block; width:100%; margin-top:3px; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:14px; background:#fff; color:var(--ink); }
+  .crowd-row{ padding:9px 0; border-bottom:1px solid var(--washi-deep); font-size:13px; }
+  .crowd-row:last-child{ border-bottom:none; }
+  .lvl{ display:inline-block; font-size:10.5px; font-weight:700; padding:2px 9px; border-radius:999px; margin-right:6px; }
+  .lvl1{ background:#E4F1E6; color:#2F6B3C; } .lvl2{ background:#FFF3D6; color:#8A6410; } .lvl3{ background:#FCE3D2; color:#A5501C; } .lvl4{ background:#F8D7DA; color:#A33B4B; }
+
+  .banner{ background:linear-gradient(180deg,#FBE6EB 0%,#FBF0F2 65%,#FBF6F7 100%); padding:16px 16px 0; position:relative; overflow:hidden; --k:1; border-bottom:1px solid var(--line); }
+  .b-top{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; max-width:1100px; margin:0 auto; position:relative; z-index:2; }
+  .b-left{ flex:1 1 420px; min-width:0; }
+  .b-kicker{ font:600 11px ui-monospace,Menlo,monospace; letter-spacing:.12em; color:#B03A5B; }
+  .b-kicker i{ display:inline-block; width:8px; height:8px; border-radius:50%; background:#B03A5B; margin-right:6px; }
+  .b-title{ font-family:'Shippori Mincho',serif; font-weight:700; font-size:34px; line-height:1.15; margin:6px 0 4px; color:#2B1D23; }
+  .b-title em{ color:#B03A5B; font-weight:600; }
+  .stamp{ display:inline-block; font-size:12px; color:#B03A5B; border:1.5px solid #B03A5B; padding:1px 8px; transform:rotate(-5deg); vertical-align:middle; margin-left:6px; font-family:inherit; }
+  .b-sub{ margin:0 0 4px; font-style:italic; color:#7A2A47; font-size:14px; }
+  .b-cities{ margin:0 0 4px; font-size:13px; color:#5A4650; line-height:1.5; }
+  .b-name{ margin:2px 0 0; font-size:11px; letter-spacing:.06em; color:#9C4F6A; font-weight:700; }
+  .b-right{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+  .b-modes{ display:flex; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px; box-shadow:0 2px 6px rgba(74,24,41,.08); }
+  .b-modes button{ border:none; background:none; font:600 12px ui-monospace,Menlo,monospace; color:#5A4650; padding:7px 12px; border-radius:999px; cursor:pointer; }
+  .b-modes button.on{ background:#B03A5B; color:#fff; }
+  .b-chips{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .cp{ background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 12px; font:600 12px ui-monospace,Menlo,monospace; color:#2B1D23; }
+  .b-where{ font:12px ui-monospace,Menlo,monospace; color:#5A4650; }
+  .b-scene{ display:block; width:100%; max-width:1100px; margin:6px auto 0; height:auto; position:relative; z-index:1; }
+  @media (max-width:640px){ .b-title{ font-size:27px; } .b-right{ align-items:flex-start; } .b-chips{ justify-content:flex-start; } }
+  .banner[data-motion=calm]{ --k:2.4; }
+  .banner[data-motion=paused] *{ animation-play-state:paused!important; }
+  .train{ animation:run calc(15s * var(--k)) linear infinite; }
+  @keyframes run{ from{ transform:translateX(-170px); } to{ transform:translateX(1040px); } }
+  .pt{ transform-box:fill-box; animation:pfall calc(var(--t) * var(--k)) linear infinite; animation-delay:var(--d); transform:translate(var(--x),-12px); opacity:0; }
+  @keyframes pfall{ 0%{ transform:translate(var(--x),-12px) rotate(0); opacity:0; } 10%{ opacity:.9; } 100%{ transform:translate(calc(var(--x) + 70px),210px) rotate(420deg); opacity:0; } }
+  .cloud{ animation:drift calc(40s * var(--k)) ease-in-out infinite alternate; }
+  .c2{ animation-duration:calc(55s * var(--k)); }
+  @keyframes drift{ from{ transform:translateX(-40px); } to{ transform:translateX(60px); } }
+  .sun{ animation:pulse calc(6s * var(--k)) ease-in-out infinite; transform-origin:500px 98px; }
+  @keyframes pulse{ 50%{ transform:scale(1.04); } }
+  .stick{ top:0; }
+</style>
+</head>
+<body>
+
+<header class="banner" id="banner" data-motion="breeze">
+  <div class="b-top">
+    <div class="b-left">
+      <div class="b-kicker"><i></i> SPRING SAKURA RUN · MAR 12 – 26, 2027</div>
+      <h1 class="b-title"><span class="jp">桜めぐり</span> <em>Sakura Meguri</em> <span class="stamp">春の旅</span></h1>
+      <p class="b-sub">Wander slowly — the blossoms are in no hurry.</p>
+      <p class="b-cities">A slow, solo journey through <b>Tokyo</b>, <b>Yokohama</b>, <b>Mt Fuji</b>, <b>Hakone</b>, <b>Kyoto</b>, <b>Nara</b>, <b>Osaka</b> &amp; <b>Hiroshima</b>.</p>
+      <p class="b-name">✦ Rahna Nishad · ラフナ ニシャド ✦</p>
+    </div>
+    <div class="b-right">
+      <div class="b-modes"><button data-m="breeze" class="on">🌸 Breeze</button><button data-m="calm">🍃 Calm</button><button data-m="paused">⏸ Paused</button></div>
+      <div class="b-chips"><span class="cp" id="bJst">● JST · --:--</span><span class="cp" id="bTemp">☁️ Tokyo --°C</span></div>
+      <div class="b-where" id="bWhere">D-- · Mar 12 · Now: Dubai</div>
+    </div>
+  </div>
+  <svg class="b-scene" viewBox="0 0 1000 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs><linearGradient id="fj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A88A3"/><stop offset=".75" stop-color="#9AA5BA" stop-opacity=".85"/><stop offset="1" stop-color="#F6E3E8" stop-opacity="0"/></linearGradient>
+<linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59EB5"/><stop offset="1" stop-color="#F7C3CF"/></linearGradient></defs>
+<circle class="sun" cx="500" cy="98" r="66" fill="url(#sn)"/>
+<g class="cloud c1" fill="#fff" opacity=".85"><ellipse cx="260" cy="60" rx="46" ry="11"/><ellipse cx="292" cy="52" rx="30" ry="10"/></g>
+<g class="cloud c2" fill="#fff" opacity=".8"><ellipse cx="700" cy="48" rx="40" ry="9"/><ellipse cx="728" cy="42" rx="26" ry="8"/></g>
+<path d="M240 205 C330 195 405 130 452 92 L548 92 C595 130 670 195 760 205 Z" fill="url(#fj)"/>
+<path d="M452 92 L548 92 L562 112 L538 104 L520 120 L500 102 L480 120 L462 104 L438 112 Z" fill="#fff"/>
+<path d="M0 205 C120 188 220 192 330 205 Z M670 205 C780 190 900 188 1000 205 Z" fill="#F4D4DC" opacity=".8"/>
+<g fill="#3A1F2B"><rect x="135" y="55" width="10" height="150"/><rect x="124.0" y="188" width="32" height="17" opacity=".95"/><path d="M104.0 193 Q140 173 176.0 193 L166.0 201 L114.0 201 Z"/><rect x="127.0" y="158" width="26" height="17" opacity=".95"/><path d="M107.0 163 Q140 143 173.0 163 L163.0 171 L117.0 171 Z"/><rect x="130.0" y="128" width="20" height="17" opacity=".95"/><path d="M110.0 133 Q140 113 170.0 133 L160.0 141 L120.0 141 Z"/><rect x="133.0" y="98" width="14" height="17" opacity=".95"/><path d="M113.0 103 Q140 83 167.0 103 L157.0 111 L123.0 111 Z"/><rect x="136.0" y="68" width="8" height="17" opacity=".95"/><path d="M116.0 73 Q140 53 164.0 73 L154.0 81 L126.0 81 Z"/><rect x="138.5" y="21" width="3" height="26"/></g><circle cx="106" cy="92" r="17" fill="#F9CAD5" opacity=".92"/><circle cx="105" cy="87" r="14" fill="#E88AA5" opacity=".92"/><circle cx="167" cy="44" r="9" fill="#E88AA5" opacity=".92"/><circle cx="134" cy="87" r="9" fill="#E88AA5" opacity=".92"/><circle cx="119" cy="89" r="15" fill="#F4B6C6" opacity=".92"/><circle cx="177" cy="40" r="9" fill="#F4B6C6" opacity=".92"/><circle cx="180" cy="62" r="11" fill="#E88AA5" opacity=".92"/><circle cx="161" cy="72" r="17" fill="#E88AA5" opacity=".92"/><circle cx="145" cy="60" r="16" fill="#E88AA5" opacity=".92"/><circle cx="89" cy="140" r="10" fill="#F4B6C6" opacity=".92"/><circle cx="51" cy="105" r="17" fill="#F9CAD5" opacity=".92"/><circle cx="44" cy="107" r="9" fill="#EE9DB3" opacity=".92"/><circle cx="92" cy="126" r="17" fill="#F9CAD5" opacity=".92"/><circle cx="63" cy="118" r="12" fill="#F4B6C6" opacity=".92"/><circle cx="84" cy="114" r="18" fill="#E88AA5" opacity=".92"/><circle cx="199" cy="130" r="13" fill="#E88AA5" opacity=".92"/><circle cx="223" cy="110" r="9" fill="#E88AA5" opacity=".92"/><circle cx="201" cy="117" r="19" fill="#E88AA5" opacity=".92"/><circle cx="217" cy="130" r="13" fill="#EE9DB3" opacity=".92"/><circle cx="199" cy="113" r="18" fill="#E88AA5" opacity=".92"/><circle cx="229" cy="135" r="10" fill="#F4B6C6" opacity=".92"/>
+<g fill="#C23B4E"><rect x="822" y="128" width="9" height="77"/><rect x="872" y="128" width="9" height="77"/>
+<path d="M804 122 Q851 112 899 122 L896 134 Q851 126 807 134 Z" fill="#B02F43"/><rect x="814" y="144" width="76" height="7"/><rect x="845" y="124" width="12" height="20" fill="#8E2437"/></g>
+<g><rect x="905" y="175" width="6" height="30" fill="#3A1F2B"/><rect x="900" y="166" width="16" height="12" rx="2" fill="#F2B8C6"/><rect x="904" y="162" width="8" height="5" fill="#3A1F2B"/></g><circle cx="830" cy="78" r="13" fill="#EE9DB3" opacity=".92"/><circle cx="818" cy="73" r="14" fill="#F9CAD5" opacity=".92"/><circle cx="875" cy="115" r="11" fill="#F9CAD5" opacity=".92"/><circle cx="833" cy="82" r="10" fill="#EE9DB3" opacity=".92"/><circle cx="886" cy="73" r="15" fill="#F9CAD5" opacity=".92"/><circle cx="875" cy="83" r="12" fill="#F9CAD5" opacity=".92"/><circle cx="818" cy="106" r="16" fill="#EE9DB3" opacity=".92"/><circle cx="825" cy="99" r="10" fill="#F9CAD5" opacity=".92"/><circle cx="936" cy="149" r="17" fill="#F4B6C6" opacity=".92"/><circle cx="948" cy="150" r="11" fill="#F4B6C6" opacity=".92"/><circle cx="951" cy="126" r="14" fill="#EE9DB3" opacity=".92"/><circle cx="924" cy="126" r="11" fill="#EE9DB3" opacity=".92"/><circle cx="925" cy="128" r="18" fill="#E88AA5" opacity=".92"/>
+<line x1="20" y1="205" x2="980" y2="205" stroke="#BFA4AE" stroke-width="2"/>
+<g class="train"><path d="M0 188 L108 188 Q128 188 142 198 L142 203 L0 203 Z" fill="#fff" stroke="#9AA5BA" stroke-width="1"/><rect x="0" y="195" width="142" height="3.5" fill="#3E6BAA"/><g fill="#3E6BAA"><rect x="12" y="191" width="9" height="4"/><rect x="28" y="191" width="9" height="4"/><rect x="44" y="191" width="9" height="4"/><rect x="60" y="191" width="9" height="4"/><rect x="76" y="191" width="9" height="4"/><rect x="92" y="191" width="9" height="4"/></g><rect x="110" y="190" width="14" height="5" rx="2" fill="#3E6BAA"/></g>
+<path class="pt" d="M0 0 C5.193145694507249 -2.0772582778029 5.193145694507249 4.1545165556058 0 5.193145694507249 C-1.03862913890145 2.5965728472536247 -1.03862913890145 1.03862913890145 0 0 Z" fill="#F7B3C4" style="--x:351px;--d:8.5s;--t:9.4s"/><path class="pt" d="M0 0 C5.231995699098827 -2.092798279639531 5.231995699098827 4.185596559279062 0 5.231995699098827 C-1.0463991398197654 2.6159978495494136 -1.0463991398197654 1.0463991398197654 0 0 Z" fill="#F7B3C4" style="--x:860px;--d:4.8s;--t:9.2s"/><path class="pt" d="M0 0 C6.672688605483038 -2.6690754421932152 6.672688605483038 5.3381508843864305 0 6.672688605483038 C-1.3345377210966076 3.336344302741519 -1.3345377210966076 1.3345377210966076 0 0 Z" fill="#F7B3C4" style="--x:539px;--d:1.9s;--t:7.5s"/><path class="pt" d="M0 0 C8.307408498688153 -3.3229633994752614 8.307408498688153 6.645926798950523 0 8.307408498688153 C-1.6614816997376307 4.153704249344076 -1.6614816997376307 1.6614816997376307 0 0 Z" fill="#F7B3C4" style="--x:266px;--d:0.8s;--t:9.5s"/><path class="pt" d="M0 0 C7.331987617841629 -2.932795047136652 7.331987617841629 5.865590094273304 0 7.331987617841629 C-1.466397523568326 3.6659938089208146 -1.466397523568326 1.466397523568326 0 0 Z" fill="#F7B3C4" style="--x:146px;--d:8.5s;--t:10.8s"/><path class="pt" d="M0 0 C8.905020422371681 -3.5620081689486724 8.905020422371681 7.124016337897345 0 8.905020422371681 C-1.7810040844743362 4.452510211185841 -1.7810040844743362 1.7810040844743362 0 0 Z" fill="#F7B3C4" style="--x:83px;--d:5.2s;--t:9.4s"/><path class="pt" d="M0 0 C6.676556174285861 -2.6706224697143446 6.676556174285861 5.341244939428689 0 6.676556174285861 C-1.3353112348571723 3.3382780871429305 -1.3353112348571723 1.3353112348571723 0 0 Z" fill="#F7B3C4" style="--x:67px;--d:5.0s;--t:7.8s"/><path class="pt" d="M0 0 C8.264505436480125 -3.30580217459205 8.264505436480125 6.6116043491841 0 8.264505436480125 C-1.652901087296025 4.132252718240062 -1.652901087296025 1.652901087296025 0 0 Z" fill="#F7B3C4" style="--x:573px;--d:1.1s;--t:8.9s"/><path class="pt" d="M0 0 C5.751484107148574 -2.30059364285943 5.751484107148574 4.60118728571886 0 5.751484107148574 C-1.150296821429715 2.875742053574287 -1.150296821429715 1.150296821429715 0 0 Z" fill="#F7B3C4" style="--x:205px;--d:0.9s;--t:10.4s"/><path class="pt" d="M0 0 C5.238404679864931 -2.0953618719459723 5.238404679864931 4.190723743891945 0 5.238404679864931 C-1.0476809359729862 2.6192023399324653 -1.0476809359729862 1.0476809359729862 0 0 Z" fill="#F7B3C4" style="--x:119px;--d:4.9s;--t:7.4s"/><path class="pt" d="M0 0 C8.108915099923228 -3.2435660399692914 8.108915099923228 6.487132079938583 0 8.108915099923228 C-1.6217830199846457 4.054457549961614 -1.6217830199846457 1.6217830199846457 0 0 Z" fill="#F7B3C4" style="--x:230px;--d:4.5s;--t:10.2s"/><path class="pt" d="M0 0 C6.199067987454729 -2.4796271949818918 6.199067987454729 4.9592543899637835 0 6.199067987454729 C-1.2398135974909459 3.0995339937273645 -1.2398135974909459 1.2398135974909459 0 0 Z" fill="#F7B3C4" style="--x:496px;--d:5.3s;--t:9.7s"/><path class="pt" d="M0 0 C5.327420043183079 -2.130968017273232 5.327420043183079 4.261936034546464 0 5.327420043183079 C-1.065484008636616 2.6637100215915397 -1.065484008636616 1.065484008636616 0 0 Z" fill="#F7B3C4" style="--x:833px;--d:1.6s;--t:11.7s"/><path class="pt" d="M0 0 C7.91778115775687 -3.1671124631027485 7.91778115775687 6.334224926205497 0 7.91778115775687 C-1.5835562315513743 3.958890578878435 -1.5835562315513743 1.5835562315513743 0 0 Z" fill="#F7B3C4" style="--x:327px;--d:4.7s;--t:12.3s"/><path class="pt" d="M0 0 C7.047731322590197 -2.819092529036079 7.047731322590197 5.638185058072158 0 7.047731322590197 C-1.4095462645180394 3.5238656612950985 -1.4095462645180394 1.4095462645180394 0 0 Z" fill="#F7B3C4" style="--x:314px;--d:5.5s;--t:7.4s"/><path class="pt" d="M0 0 C6.955852401903222 -2.782340960761289 6.955852401903222 5.564681921522578 0 6.955852401903222 C-1.3911704803806444 3.477926200951611 -1.3911704803806444 1.3911704803806444 0 0 Z" fill="#F7B3C4" style="--x:188px;--d:6.8s;--t:7.9s"/>
+</svg>
+</header>
+
+
+<div class="stick"><nav class="tabs" id="topTabs"></nav><div class="tabprog"><i id="tabThumb"></i></div><div class="day-rail" id="dayRail"></div></div>
+
+<main>
+  <div id="todayView"></div>
+  <div id="itineraryView" style="display:none;"></div>
+  <div id="flightsView" style="display:none;"></div>
+  <div id="staysView" style="display:none;"></div>
+  <div id="trainsView" style="display:none;"></div>
+  <div id="ticketsView" style="display:none;"></div>
+  <div id="packingView" style="display:none;"></div>
+  <div id="shoppingView" style="display:none;"></div>
+  <div id="foodView" style="display:none;"></div>
+  <div id="ryokanView" style="display:none;"></div>
+  <div id="japaneseView" style="display:none;"></div>
+  <div id="flightVisaView" style="display:none;"></div>
+  <div id="infoView" style="display:none;"></div>
+  <div id="notesView" style="display:none;"></div>
+  <div id="budgetView" style="display:none;"></div>
+  <div id="outfitView" style="display:none;"></div>
+  <div id="bloomView" style="display:none;"></div>
+  <div id="appsView" style="display:none;"></div>
+  <div id="emergencyView" style="display:none;"></div>
+  <div id="mistakesView" style="display:none;"></div>
+  <div id="savingsView" style="display:none;"></div>
+</main>
+
+
+
+<script>
+// dow = day of week, crowd = 'normal' | 'weekend' | 'high' (weekend=orange pill, high=red pill — holiday/weekend overlap)
+// Based on trip dates Mar 12–25, 2027 (Mar 12 = Friday). Mar 21 (Sun) = Vernal Equinox Day (public holiday), observed Mon Mar 22.
+const DAYS = [
+  {n:1, place:"Haneda", title:"Fly Dubai → Tokyo Haneda", dow:"Fri Mar 12", crowd:"normal", items:[
+    {time:"8:20 AM (Dubai)", text:"Emirates EK 312 departs Dubai (DXB)", note:"Fri 12 Mar 2027. 9 hr 10 min direct. Confirm the time on MakeMyTrip when you book."},
+    {time:"10:30 PM (Japan)", text:"Land at Haneda Terminal 3", note:"Japan is 5 hours ahead of Dubai, so the same day, late evening."},
+    {time:"10:30–11:30 PM", text:"Immigration, baggage claim, turn on your eSIM"},
+    {time:"11:30 PM–12:00 AM", text:"Walk to Villa Fontaine Grand Haneda Airport and check in", note:"The hotel is connected to the terminal, so there is no train to catch after a long day. Sleep."}
+  ]},
+  {n:2, place:"Tokyo", title:"Asakusa & Old Tokyo", dow:"Sat Mar 13", crowd:"weekend", items:[
+    {time:"8:30–9:30 AM", text:"Slow breakfast", note:"You landed late, so ease into the day"},
+    {time:"9:30–11:00 AM", text:"Get a Welcome Suica or Pasmo IC card, then train to Shinjuku and drop your bags at Hotel Listel", note:"Check-in is usually from about 3 PM, so the hotel will hold your bags"},
+    {time:"11:30 AM–1:00 PM", text:"Senso-ji Temple", note:"Free entry"},
+    {time:"1:00–2:00 PM", text:"Lunch"},
+    {time:"2:30–3:30 PM", text:"Tokyo Station", note:"📸 Marunouchi red-brick side vs Yaesu glass side — allow 15 min for photos of the contrast"},
+    {time:"3:30–4:30 PM", text:"Imperial Palace East Gardens", note:"Free entry; last entry is about 4:30 PM in March, so do not run late"},
+    {time:"5:00–6:30 PM", text:"Tokyo Skytree Tembo Deck", cost:"💴 ~¥2,100", note:"Dusk is a lovely time to go up. Book a timed slot."},
+    {time:"7:00–8:30 PM", text:"Dinner, then check in at Hotel Listel Shinjuku"}
+  ]},
+  {n:3, place:"Tokyo", title:"Shrines, Sky & Shopping", dow:"Sun Mar 14", crowd:"weekend", items:[
+    {time:"8:30–9:30 AM", text:"Breakfast"},
+    {time:"10:00–11:30 AM", text:"Meiji Jingu Shrine"},
+    {time:"11:45 AM–1:00 PM", text:"Harajuku's Takeshita Street + lunch"},
+    {time:"1:30–3:00 PM", text:"Shibuya Crossing + shopping"},
+    {time:"3:30–5:00 PM", text:"Shibuya Sky", cost:"💴 ~¥2,500"},
+    {time:"5:30–6:30 PM", text:"Nakameguro canal sakura walk", note:"📸 Cherry trees line the Meguro River, beautiful at golden hour — this hour is mostly for photos, so don't rush it"},
+    {time:"7:00–8:30 PM", text:"Ginza dinner", note:"Optional shopping browse — you've said this is low priority, so treat it as dinner first, wander only if you feel like it"}
+  ]},
+  {n:4, place:"Mito", title:"Kairakuen Plum Garden Day Trip", dow:"Mon Mar 15", crowd:"normal", items:[
+    {time:"7:30–9:00 AM", text:"Joban Line Limited Express, Tokyo/Ueno → Mito", note:"~1.5 hrs — book seats via JR ticket machine or the Ekispert/JR East app"},
+    {time:"9:15–9:35 AM", text:"Local bus or short taxi to Kairakuen"},
+    {time:"9:45 AM–12:00 PM", text:"Kairakuen Plum Garden", note:"One of Japan's Three Great Gardens — 3,000 plum trees, ~100 varieties, festival runs to ~Mar 22. Recent visitor reviews confirm plum season here is genuinely spectacular — 'thousands of trees in every shade of pink and white'", cost:"💴 ~¥300"},
+    {time:"12:00–1:00 PM", text:"Lunch in Mito"},
+    {time:"1:15–2:45 PM", text:"Return train to Tokyo/Ueno"},
+    {time:"3:30–5:30 PM", text:"Akihabara Electric Town", note:"Same line back — easy stop before heading to the hotel"},
+    {time:"6:00–7:30 PM", text:"Shinjuku evening"}
+  ]},
+  {n:5, place:"Yokohama", title:"Yokohama (Trimmed) + Rest", dow:"Tue Mar 16", crowd:"normal", items:[
+    {time:"9:00–9:45 AM", text:"Train Tokyo → Yokohama", note:"Later start than usual — this is a lighter day on purpose"},
+    {time:"10:00 AM–12:00 PM", text:"Minatomirai 21 waterfront walk", note:"Skipping the Landmark Tower deck — Shibuya Sky already covers that view"},
+    {time:"12:00–1:30 PM", text:"Lunch in Yokohama Chinatown"},
+    {time:"1:30–2:30 PM", text:"Yamashita Park"},
+    {time:"3:00–3:45 PM", text:"Return to Tokyo"},
+    {time:"Afternoon/Evening", text:"Genuinely free — no plans", note:"Your relaxed block: nap, laundry, room service, or wander without an agenda. Optional if you'd rather stay active: Yurikamome Monorail over Rainbow Bridge to Odaiba/Toyosu waterfront — this was on the master list but got dropped when teamLab was cut; only add it back if you want the activity more than the rest"}
+  ]},
+  {n:6, place:"Kawaguchiko", title:"Mt Fuji & Kawaguchiko", dow:"Wed Mar 17", crowd:"normal", items:[
+    {time:"8:00–10:00 AM", text:"Highway bus from Tokyo"},
+    {time:"11:00 AM–1:00 PM", text:"Chureito Pagoda view", note:"📸 The single most photographed Fuji shot in Japan — the queue for the classic angle can take 15-20 min alone, so this slot already has that built in"},
+    {time:"1:00–2:00 PM", text:"Lunch"},
+    {time:"2:00–5:00 PM", text:"Lake cruise"},
+    {time:"Evening", text:"Early night for sunrise"}
+  ]},
+  {n:7, place:"Hakone", title:"Hakone Caldera + Ryokan & Onsen", dow:"Thu Mar 18", crowd:"normal", items:[
+    {time:"8:30–10:30 AM", text:"Bus to Hakone-Yumoto"},
+    {time:"11:00 AM–12:30 PM", text:"Hakone Ropeway", cost:"💴 ~¥3,200"},
+    {time:"1:30–3:00 PM", text:"Lake Ashi pirate ship", cost:"💴 ~¥1,200"},
+    {time:"3:00–4:00 PM", text:"Hakone Shrine"},
+    {time:"4:30 PM", text:"Check in to ryokan"},
+    {time:"6:00–7:30 PM", text:"Kaiseki dinner + onsen"}
+  ]},
+  {n:8, place:"Hakone → Kyoto", title:"Hakone Morning → Kyoto", dow:"Fri Mar 19", crowd:"normal", items:[
+    {time:"7:30–8:30 AM", text:"Ryokan breakfast + onsen"},
+    {time:"9:30–10:00 AM", text:"Transfer to Odawara Station"},
+    {time:"10:15 AM–12:15 PM", text:"Shinkansen to Kyoto", cost:"💴 ~¥8,000–9,000"},
+    {time:"12:30–1:30 PM", text:"Luggage drop, lunch"},
+    {time:"2:00–4:00 PM", text:"Nishiki Market"}
+  ]},
+  {n:9, place:"Kyoto", title:"Kyoto Icons + Kimono & Tea Ceremony", dow:"Sat Mar 20", crowd:"weekend", items:[
+    {time:"6:30–8:00 AM", text:"Fushimi Inari Shrine", note:"📸 The torii-tunnel shot is the whole reason to come this early — spend a full 20-30 min in the first few hundred meters where the gates are densest, before the crowds arrive"},
+    {time:"8:15–9:00 AM", text:"Breakfast"},
+    {time:"9:15–9:45 AM", text:"Kimono rental & dressing", note:"Rent right near Kiyomizu-dera — you'll wear it for the rest of the day", cost:"💴 ~¥4,000–6,000 all-day rental"},
+    {time:"10:00 AM–12:00 PM", text:"Kiyomizu-dera Temple (in kimono)", cost:"💴 ~¥500"},
+    {time:"12:00–1:00 PM", text:"Lunch"},
+    {time:"1:00–2:00 PM", text:"Yasaka Pagoda", cost:"💴 ~¥400"},
+    {time:"2:15–3:15 PM", text:"Tea ceremony experience, in kimono", note:"Camellia FLOWER (Gion-Kiyomizu area, 4.7★) — private session with kimono add-on. Reviewers specifically call the kimono option worth it, saying it makes the experience 'that much more special' — confirmed as the right call", cost:"💴 ~¥13,000 private+kimono (recommended over the ¥3,500–4,500 shared/no-kimono option)"},
+    {time:"3:30–5:00 PM", text:"Gion stroll (still in kimono)"},
+    {time:"5:00–5:30 PM", text:"Return kimono"}
+  ]},
+  {n:10, place:"Kyoto", title:"Arashiyama & Kinkaku-ji", dow:"Sun Mar 21 — Vernal Equinox Day (public holiday)", crowd:"high", items:[
+    {time:"8:00–9:30 AM", text:"Arashiyama Bamboo Grove & Togetsukyo Bridge", note:"📸 Go right at 8am opening for the empty-grove shot — budget 20-25 min just for photos before it fills up"},
+    {time:"9:30–10:30 AM", text:"Tenryu-ji Temple", cost:"💴 ~¥500"},
+    {time:"10:45–11:45 AM", text:"Sagano Romantic Train (Saga → Kameoka)", note:"Reserve early — seats sell out fast in bloom season, and it doesn't run on Wednesdays. All seats reserved, 25 min ride along the Hozugawa gorge", cost:"💴 ~¥620"},
+    {time:"1:00–2:30 PM", text:"Kinkaku-ji (Golden Pavilion)", cost:"💴 ~¥500", note:"📸 The gold-on-pond reflection shot needs still water and good light — mid-afternoon can be hazy with crowds, so don't rush past the main viewing point"},
+    {time:"3:00–4:30 PM", text:"Nijo Castle", cost:"💴 ~¥1,000", note:"Optional swap: the Hozugawa River boat ride (2 hrs, ¥4,100) is a beautiful return-trip alternative to the train, but it doesn't fit alongside Nijo Castle today — see the Bloom tab for the trade-off"}
+  ]},
+  {n:11, place:"Kyoto (day trip to Nara)", title:"Nara Day Trip — Moved Here on Purpose", dow:"Mon Mar 22 — Vernal Equinox Day observed (public holiday)", crowd:"weekend", items:[
+    {time:"8:00–8:45 AM", text:"Train Kyoto → Nara"},
+    {time:"9:00–11:00 AM", text:"Todai-ji Temple", cost:"💴 ~¥800", note:"Nara Park is spacious enough to absorb holiday crowds far better than Kyoto's single-path temples"},
+    {time:"11:00 AM–12:30 PM", text:"Naramachi + lunch"},
+    {time:"1:30–2:15 PM", text:"Train Nara → Kyoto"},
+    {time:"Afternoon/Evening", text:"Genuinely free — no plans", note:"Second relaxed block of the trip. Rest, wander without an itinerary, or an early night."}
+  ]},
+  {n:12, place:"Kyoto → Osaka", title:"Ginkaku-ji, Maiko Evening & Move to Osaka", dow:"Tue Mar 23", crowd:"normal", items:[
+    {time:"9:00–10:30 AM", text:"Ginkaku-ji (Silver Pavilion)", cost:"💴 ~¥500", note:"Moved to a weekday — the Philosopher's Path is far calmer on a Tuesday than the Sun/Mon holiday cluster"},
+    {time:"10:30 AM–12:00 PM", text:"Philosopher's Path"},
+    {time:"12:00–1:00 PM", text:"Lunch"},
+    {time:"1:00–4:00 PM", text:"Free afternoon"},
+    {time:"4:00–4:30 PM", text:"Kyoto hotel check-out, luggage"},
+    {time:"6:00–8:00 PM", text:"Optional Gion tea ceremony & Maiko", cost:"💴 ~¥8,000–12,000"},
+    {time:"8:00–9:00 PM", text:"Pontocho Alley dinner"},
+    {time:"9:15–9:45 PM", text:"Train Kyoto → Osaka"},
+    {time:"10:00 PM", text:"Check in to Osaka hotel"}
+  ]},
+  {n:13, place:"Hiroshima", title:"Hiroshima & Miyajima Day Trip", dow:"Wed Mar 24", crowd:"normal", items:[
+    {time:"7:00–8:30 AM", text:"Shinkansen Osaka → Hiroshima", cost:"💴 ~¥10,000–11,000"},
+    {time:"9:00–9:15 AM", text:"Ferry to Miyajima"},
+    {time:"9:30–11:30 AM", text:"Itsukushima Shrine", note:"📸 The floating torii — best photos are at low-to-mid tide, check tide times before you go; budget 15-20 min at the waterline"},
+    {time:"1:30–3:30 PM", text:"Hiroshima Peace Memorial"},
+    {time:"3:45–4:30 PM", text:"Shukkeien Garden", note:"A miniature landscape garden dating to 1620, near Hiroshima Station — easy add before heading back"},
+    {time:"5:30–7:00 PM", text:"Shinkansen back to Osaka", cost:"💴 ~¥10,000–11,000"}
+  ]},
+  {n:14, place:"Osaka → Tokyo", title:"Osaka to Tokyo & options", dow:"Thu Mar 25", crowd:"normal", items:[
+    {time:"8:30–9:30 AM", text:"Breakfast, hotel check-out"},
+    {time:"10:00–11:30 AM", text:"Osaka Castle Park"},
+    {time:"12:00–1:00 PM", text:"Umeda Sky Building", cost:"💴 ~¥1,500"},
+    {time:"1:30–2:30 PM", text:"Lunch"},
+    {time:"3:00–4:30 PM", text:"Shinsekai & Tsutenkaku"},
+    {time:"5:00–6:30 PM", text:"Dotonbori", note:"Optional shopping — mainly here for the food and neon atmosphere, browse only if it appeals"},
+    {time:"7:00 PM", text:"Shinkansen Osaka → Tokyo (Haneda or Shinjuku station)"},
+    {time:"9:00–9:30 PM", text:"Arrive Tokyo Haneda area (rest before morning flight)"}
+  ]}
+];
+
+const JAPANESE_PHRASES = [
+  {cat:"Greetings & Basics", phrases:[
+    {en:"Hello / Good afternoon", jp:"こんにちは", romaji:"Konnichiwa"},
+    {en:"Good morning (formal)", jp:"おはよう ございます", romaji:"Ohayou gozaimasu"},
+    {en:"Thank you very much", jp:"ありがとう ございます", romaji:"Arigatou gozaimasu"},
+    {en:"Excuse me / I'm sorry", jp:"すみません", romaji:"Sumimasen"},
+    {en:"Do you speak English?", jp:"英語は話せますか？", romaji:"Eigo wa hanasemasu ka?"}
+  ]},
+  {cat:"Getting Around", phrases:[
+    {en:"Station", jp:"駅", romaji:"Eki"},
+    {en:"Train", jp:"電車", romaji:"Densha"},
+    {en:"Bus", jp:"バス", romaji:"Basu"},
+    {en:"Taxi", jp:"タクシー", romaji:"Takushii"},
+    {en:"Where is the restroom?", jp:"トイレはどこですか？", romaji:"Toile wa doko desu ka?"}
+  ]},
+  {cat:"Eating & Drinking", phrases:[
+    {en:"Said before eating", jp:"いただきます", romaji:"Itadakimasu"},
+    {en:"Said after eating", jp:"ご ちそう さま", romaji:"Gochisousama"},
+    {en:"Waiter!", jp:"すみません！", romaji:"Sumimasen!"},
+    {en:"The bill, please", jp:"お勘定お願いします", romaji:"Okanjou onegaishimasu"},
+    {en:"No pork, please", jp:"豚肉なし", romaji:"Butaniku nashi"}
+  ]},
+  {cat:"Shopping", phrases:[
+    {en:"How much?", jp:"いくら？", romaji:"Ikura?"},
+    {en:"Thank you for business", jp:"ありがとうございました", romaji:"Arigatou gozaimashita"},
+    {en:"Do you have this in a different size?", jp:"違うサイズはありますか？", romaji:"Chigau saizu wa arimasu ka?"}
+  ]}
+];
+
+const PACKING = {
+  "Documents": ["Passport + visa copy","Flight & hotel confirmations","Travel insurance","Emergency contacts"],
+  "Clothing": ["Layered spring outfits","Comfortable walking shoes","Light jacket","Modest outfit for temples"],
+  "Electronics": ["Phone + charger","Universal adapter","Power bank","Pocket wifi or SIM"],
+  "Extras": ["Reusable water bottle","Tissues / wipes","Pollen mask (March)"],
+  "⚠️ Pollen Season Precautions (Your Dates Overlap Kafunsho)": [
+    "Pack your usual antihistamine/allergy tablets from home — Japanese OTC brands work but the packaging is all in Japanese",
+    "Pollen-blocking mask (pharmacy-grade, not just a fashion mask) — sold everywhere in Japan in March as \"kafun\" masks",
+    "Wraparound sunglasses or glasses — cuts down pollen reaching your eyes noticeably",
+    "Eye drops for itchy/watery eyes",
+    "Saline nasal spray or rinse",
+    "A hat — pollen sticks to hair more than you'd expect",
+    "Light moisturizer — pollen season plus dry March air can irritate skin",
+    "Check the daily pollen forecast on the tenki.jp app (already in your Apps tab) before heavy outdoor days like Arashiyama or Fushimi Inari",
+    "Brush off your coat/scarf before entering hotels or restaurants — pollen rides in on outer layers",
+    "If you wear contact lenses, pack a backup pair of glasses for high-pollen days — lenses trap pollen against the eye"
+  ],
+  "Daily Handbag (carry every single day)": [
+    "IC card (Suica/Pasmo) — for every train, bus, and konbini purchase",
+    "Cash — small bills and coins; many small shops/temples are cash-only",
+    "Tissues + a small handkerchief — most public restrooms have no paper towels or hand dryers",
+    "Hand sanitizer",
+    "Portable phone charger/power bank",
+    "Compact umbrella — March weather turns quickly",
+    "Physical copy of your hotel name/address in Japanese — invaluable if you need to show a taxi driver or ask for directions",
+    "Passport (or a clear photo + physical copy) — foreigners are technically required to carry ID in Japan",
+    "Basic pain reliever / any personal medication",
+    "Coin purse — Japan uses coins heavily, up to ¥500"
+  ]
+};
+
+const TOP10_MUST_BUY = [
+  "Fino Hair Mask — ~¥1,000, sold everywhere, especially worth it in Japan",
+  "Biore UV Aqua Rich sunscreen",
+  "Keana Rice Masks (sheet masks)",
+  "Japanese stationery for both daughters",
+  "Regional KitKats + Japanese snacks",
+  "Uji Matcha / good Japanese tea",
+  "Tokyo / Kyoto / Mt Fuji fridge magnets (one per city — a themed set, not random extras)",
+  "Furoshiki (traditional wrapping cloth)",
+  "Omamori + Maneki-neko",
+  "One beautiful traditional Japanese keepsake (a handmade ceramic piece is the classic pick)"
+];
+
+const SHOP_BY_CITY = [
+  {
+    city: "🗼 Tokyo — Beauty, Stationery & Trendy Items",
+    area: "Best area: Shibuya",
+    stores: [
+      {
+        name: "MEGA Don Quijote",
+        note: "Beauty, snacks, souvenirs, household items, character goods",
+        items: [
+          {n:"Fino Premium Touch", jpy:"¥900–1,200", aed:"AED 21–29", inr:"₹540–720"},
+          {n:"Biore UV", jpy:"¥800–1,500", aed:"AED 19–36", inr:"₹480–900"},
+          {n:"DHC lip balm", jpy:"¥500–900", aed:"AED 12–22", inr:"₹300–540"},
+          {n:"Keana Rice Mask", jpy:"¥700–1,000", aed:"AED 17–24", inr:"₹420–600"}
+        ]
+      },
+      {
+        name: "Loft — Shibuya",
+        note: "Top pick for your daughters — pens, notebooks, stickers, washi tape, character stationery",
+        items: [{n:"Per item (Kuru Toga pencils, Zebra/Pilot pens, notebooks)", jpy:"¥500–3,000", aed:"AED 12–72", inr:"₹300–1,800"}]
+      },
+      {
+        name: "Tokyu Hands Shibuya",
+        note: "Household gadgets, travel accessories, bento boxes — good for a genuinely useful gift for your husband rather than a tourist souvenir",
+        items: []
+      }
+    ]
+  },
+  {
+    city: "⛩️ Kyoto — Traditional Souvenirs",
+    area: "Spend more of your souvenir budget here",
+    stores: [
+      {name:"Kyoto LOFT", note:"Stationery, Japanese beauty, character goods, home accessories, gifts", items:[]},
+      {name:"Don Quijote Shijo Kawaramachi", note:"Good for a late-evening run — Fino, rice masks, sunscreen, lip balms, snacks", items:[]},
+      {name:"Kyoto Porta (at Kyoto Station)", note:"Kyoto sweets, matcha, tea, traditional gifts, souvenir boxes for relatives", items:[]}
+    ],
+    specials: [
+      {n:"Uji matcha", jpy:"¥1,000–3,000", aed:"AED 24–72", inr:"₹600–1,800"},
+      {n:"Matcha sweets", jpy:"¥500–1,500", aed:"AED 12–36", inr:"₹300–900"},
+      {n:"Furoshiki", jpy:"¥800–3,000", aed:"AED 19–72", inr:"₹480–1,800"},
+      {n:"Japanese ceramic cup", jpy:"¥1,000–4,000", aed:"AED 24–96", inr:"₹600–2,400"},
+      {n:"Traditional chopsticks", jpy:"¥800–2,500", aed:"AED 19–60", inr:"₹480–1,500"},
+      {n:"Omamori", jpy:"¥500–1,500", aed:"AED 12–36", inr:"₹300–900"},
+      {n:"Maneki-neko", jpy:"¥800–3,000", aed:"AED 19–72", inr:"₹480–1,800"},
+      {n:"Kyoto fridge magnet", jpy:"¥500–1,200", aed:"AED 12–29", inr:"₹300–720"}
+    ],
+    pick_for_you: "A Furoshiki + a small handmade ceramic piece + Kyoto/Uji tea — feels far more special in 10 years than 20 generic souvenirs."
+  },
+  {
+    city: "🏯 Osaka — Snacks & Final Restocking",
+    area: "Your final big shopping stop",
+    stores: [
+      {name:"Don Quijote Dotonbori", note:"Open 24 hours — Fino, sunscreen, lip balms, masks, snacks, character goods, umbrellas", items:[]},
+      {name:"Umeda LOFT", note:"Another great stop for your daughters — stationery, accessories, beauty, lifestyle goods", items:[]},
+      {name:"Matsumoto Kiyoshi, Dotonbori 1-chome", note:"Beauty restocking — sunscreen ¥800–2,500, lip care ¥500–900", items:[]}
+    ]
+  }
+];
+
+const SHOP_BY_PERSON = [
+  {who:"You (40)", items:["Fino ×2–3","Keana Rice Mask ×2","LuLuLun masks","Biore UV ×2","Hada Labo","DHC lip balm","Furoshiki","Kyoto tea","Handmade ceramic","One elegant Japanese souvenir"]},
+  {who:"Daughter (16) — give her a separate allowance", items:["Kuru Toga pencil","Pilot/Zebra pens","Sanrio/character goods","Japanese lip balm","LuLuLun masks","Cute pouch","Japanese notebook","Regional KitKat","Keychain","Personal Kyoto/Tokyo souvenir"]},
+  {who:"Daughter (13) — give her a separate allowance", items:["Cute stationery","Character pencil case","Sanrio/Pokémon goods","Stickers","Washi tape","Cute umbrella","Japanese snacks","Keychain","Small omamori","Fridge magnet"]},
+  {who:"Husband (47) — keep it practical", items:["Japanese green tea","Hojicha","Japanese snacks","Japanese curry","Dashi/seasoning","Quality chopsticks","Japanese wallet/card holder","Compact umbrella","One useful Japanese gadget","One good traditional souvenir"]}
+];
+
+const SHOPPING_CATEGORIES = {
+  "Beauty & Skincare": ["Anessa Gold Sunscreen — ¥3,000 (Don Quijote)","Fino Hair Mask — ¥800 (Don Quijote, any city)","Keana Rice Mask — ¥715/10pc (Don Quijote)","SK-II","Shiseido","Hada Labo skincare","Canmake makeup","Face masks / sheet masks"],
+  "Stationery": ["Hobonichi Techo planner — ¥2,500+ (Loft, Shibuya)","Pilot Hi-Tec-C / FriXion pens — ¥200+ (Loft/Hands)","Washi tape","Campus notebook","Postcards"],
+  "Footwear & Sportswear": ["Onitsuka Tiger Mexico 66 — ¥13,000+ (Shibuya flagship)","ASICS running shoes","Mizuno performance shoes","ABC-Mart shoes"],
+  "Fashion & Outdoor Gear": ["Uniqlo Heattech — ¥990+ (Ginza)","GU Puffy Jacket — ¥2,990+ (Shinjuku)","MUJI lifestyle goods","mont-bell outdoor wear","Snow Peak gear","PORTER bags & luggage"],
+  "Watches & Tech": ["G-SHOCK watch","SEIKO watch","Nintendo Switch / gaming (Akihabara)","Camera or AirPods (Akihabara, Ginza)"],
+  "Matcha & Tea": ["Ippodo ceremonial matcha (Ginza — Lupicia; Harajuku)","Matcha whisk & bowl set"],
+  "Snacks & Souvenirs": ["Regional KitKats — ¥400 (Don Quijote)","Pocky","Tokyo Banana","Nintendo Plushies — ¥2,500+ (Nintendo Store)"],
+  "Traditional Crafts": ["Maneki-neko (lucky cat)","Daruma doll","Japanese tea cup"],
+  "Character Goods": ["Pokemon Center exclusives (Ikebukuro)","Sanrio / Hello Kitty (Ikebukuro, Kiddy Land)","Tokyo Character Street finds"],
+  "Umbrella & Rain Gear": ["Compact UV-cut umbrella","Small poncho"]
+};
+
+const SHOP_PLACES_BY_ITEM = [
+  {area:"Shibuya", spots:"Loft, Tokyo Hands, Onitsuka Tiger flagship, Shibuya 109, Parco"},
+  {area:"Shinjuku", spots:"Don Quijote, Matsumoto Kiyoshi, Yodobashi Camera, GU"},
+  {area:"Ginza", spots:"Matsuya Ginza, Lupicia, Apple/Sony Store, Ginza Six, Uniqlo Flagship, Ginza Itoya"},
+  {area:"Akihabara", spots:"Yodobashi Camera, Bic Camera, Sofmap"},
+  {area:"Nihonbashi", spots:"Itoya, COREDO Muromachi"},
+  {area:"Harajuku", spots:"Ippuku & Nana's Green Tea, Takeshita Street, BEAMS, Kiddy Land"},
+  {area:"Asakusa", spots:"Nakamise Shopping Street"},
+  {area:"Tokyo Station", spots:"Tokyo Character Street"},
+  {area:"Ikebukuro (Sunshine City)", spots:"Pokemon Center, Sanrio"},
+  {area:"Osaka / Any city", spots:"Don Quijote (skincare & snacks)"}
+];
+
+const HALAL_FOOD = [
+  {city:"Tokyo — Asakusa", places:["Naritaya Halal Ramen","Asakusa Sushi-Ken","Wagyu Sukiyaki Asakusa PANGA"]},
+  {city:"Tokyo — Shibuya/Shinjuku/Ginza", places:["Gyumon Shibuya","Halal Wagyu Ramen SHINJUKU-TEI"]},
+  {city:"Kyoto — Gion/Arashiyama", places:["Halal Wagyu Ramen Gion","Halal Ramen Honolu Premier","Naritaya Kyoto"]},
+  {city:"Osaka — Dotonbori/Shinsaibashi", places:["Chibo Diversity","Gyumon Dotonbori","Marhaba","Zerohachi Halal Yakiniku","Ali's Kitchen"]}
+];
+
+const DESSERTS_TO_TRY = [
+  {name:"Mochi", note:"Soft pounded rice cake, plain or filled — sold everywhere, great at Nishiki Market (Day 8)"},
+  {name:"Dorayaki", note:"Two pancakes with sweet red bean paste — convenience stores & Asakusa (Day 2)"},
+  {name:"Taiyaki", note:"Fish-shaped cake with red bean or custard — Asakusa street stalls (Day 2)"},
+  {name:"Daifuku", note:"Mochi filled with sweet bean paste, often strawberry — sweet shops, Nishiki Market"},
+  {name:"Dango", note:"Skewered rice dumplings with sweet glaze — temple approaches in Kyoto & Nara (Days 9, 12)"},
+  {name:"Matcha Parfait", note:"Kyoto/Uji specialty — tea houses in Gion & Arashiyama (Days 9, 10)"},
+  {name:"Castella", note:"Soft honey sponge cake — sold at Tokyo Station and department stores"},
+  {name:"Kakigori", note:"Shaved ice dessert — mainly a summer treat, so availability in March may be limited"},
+  {name:"Yokan", note:"Firm sweet bean jelly — traditional tea houses, especially in Kyoto"}
+];
+
+const RYOKAN_OPTIONS = [
+  {
+    tier: "Most Traditional",
+    name: "Fukuzumiro",
+    tagline: "The classic old Japanese wooden ryokan experience",
+    desc: "Particularly appealing if your goal is that classic old Japanese wooden ryokan + tatami + yukata + onsen + peaceful river/mountain atmosphere experience."
+  },
+  {
+    tier: "Also Traditional",
+    name: "Masutomi Ryokan",
+    tagline: "Another solid traditional pick",
+    desc: "A traditional alternative to Fukuzumiro if you want the same tatami + yukata + onsen style stay."
+  },
+  {
+    tier: "💎 If You Can Spend a Little More",
+    name: "Hakone Senkei",
+    tagline: "A beautiful upgrade",
+    desc: "A genuine Japanese-style ryokan with futon bedding, Japanese rooms, in-room dinner/breakfast, and natural hot-spring water."
+  }
+];
+
+const RYOKAN_BOOKING_TIPS = [
+  "Book this early — sakura season fills up ryokans fast, especially ones with private or river-view baths",
+  "Compare rates across Rakuten Travel, Jalan, and Booking.com — prices can vary between platforms",
+  "Confirm what's included: many ryokans price per person with dinner + breakfast (kaiseki) included",
+  "If you have visible tattoos, contact the ryokan ahead about their onsen policy — see the Info tab for etiquette"
+];
+
+const RYOKAN_COMPARISON = [
+  {name:"Masutomi Ryokan", traditional:"⭐⭐⭐⭐⭐", onsen:"⭐⭐⭐⭐", budget:"💰💰", take:"Best traditional/value choice", inr:"₹18,500–43,000", aed:"AED 820–1,700"},
+  {name:"Tōnosawa Ichinoyu Honkan", traditional:"⭐⭐⭐⭐⭐", onsen:"⭐⭐⭐⭐", budget:"💰💰", take:"Best budget traditional experience", inr:"₹9,500–24,000", aed:"AED 400–1,000"},
+  {name:"Yaeikan", traditional:"⭐⭐⭐⭐⭐", onsen:"⭐⭐⭐⭐⭐", budget:"💰💰💰", take:"Traditional + convenient", inr:"₹19,000–40,000", aed:"AED 850–1,750"},
+  {name:"Yoshiike Ryokan", traditional:"⭐⭐⭐⭐", onsen:"⭐⭐⭐⭐⭐", budget:"💰💰💰", take:"Beautiful garden/onsen", inr:"₹27,000–41,000", aed:"AED 1,130–1,715"},
+  {name:"Fukuzumiro", traditional:"⭐⭐⭐⭐⭐", onsen:"⭐⭐⭐⭐⭐", budget:"💰💰💰", take:"Most atmospheric/old Japan feel", inr:"₹20,000–45,000*", aed:"AED 850–1,850*"},
+  {name:"Hakone Pax Yoshino", traditional:"⭐⭐⭐⭐", onsen:"⭐⭐⭐⭐⭐", budget:"💰", take:"Budget-friendly, modern comforts", inr:"₹13,300–34,300", aed:"AED 555–1,430"}
+];
+
+const BUDGET_BREAKDOWN = [
+  {cat:"Visa (Consulate-General of Japan, Dubai — corrected)", jpy:1300, inr:780, aed:30},
+  {cat:"Outbound flight — Dubai → Haneda (direct)", jpy:104500, inr:62700, aed:2445},
+  {cat:"Return flight — Osaka/Tokyo → Dubai (one-stop, budget)", jpy:60900, inr:36500, aed:1420},
+  {cat:"Accommodation (13 nights incl. 1 ryokan night)", jpy:154700, inr:92800, aed:3560},
+  {cat:"Intercity transport (Shinkansen, buses, Mito trip)", jpy:50000, inr:30000, aed:1150},
+  {cat:"Local transit — IC card top-ups (14 days)", jpy:11000, inr:6600, aed:255},
+  {cat:"Attraction admission fees", jpy:18500, inr:11100, aed:425},
+  {cat:"Sagano Romantic Train (Day 10)", jpy:620, inr:372, aed:14},
+  {cat:"Kimono rental, photoshoot & tea ceremony (Day 9)", jpy:13000, inr:7800, aed:300},
+  {cat:"Food (14 days)", jpy:49000, inr:29400, aed:1130},
+  {cat:"eSIM — Airalo 20GB/30-day (see Apps tab)", jpy:3900, inr:2300, aed:95},
+  {cat:"Shopping & souvenirs (discretionary)", jpy:40000, inr:24000, aed:920},
+  {cat:"Buffer / contingency", jpy:15000, inr:9000, aed:345}
+];
+
+const COST_BY_LOCATION = [
+  {loc:"Tokyo (Days 1-3, 5 nights)", jpy:"~¥45,000–55,000", note:"Skytree, Shibuya Sky, hotel, food — your most expensive single base due to nights spent there"},
+  {loc:"Mito / Kairakuen (Day 4)", jpy:"~¥6,000–8,000", note:"Train, garden entry, lunch, Akihabara browsing"},
+  {loc:"Yokohama (Day 5)", jpy:"~¥4,000–5,000", note:"Trimmed day — train fare and food only, no paid attractions"},
+  {loc:"Kawaguchiko (Day 6)", jpy:"~¥8,000–10,000", note:"Highway bus, hotel night, food"},
+  {loc:"Hakone (Day 7, incl. ryokan)", jpy:"~¥35,000–55,000", note:"Ropeway, cruise, and the ryokan night itself — your other big single-location spend, varies a lot by which ryokan you pick"},
+  {loc:"Kyoto (Days 8-9, 11-12, 4 nights)", jpy:"~¥40,000–50,000", note:"Includes the kimono + tea ceremony (¥13,000), Sagano train, temple fees, Nara day trip"},
+  {loc:"Hiroshima/Miyajima (Day 13)", jpy:"~¥21,000–23,000", note:"Almost entirely Shinkansen fare — the sights themselves are cheap"},
+  {loc:"Osaka (Day 14, 2 nights)", jpy:"~¥15,000–18,000", note:"Castle, Umeda Sky, Tsutenkaku, plus food/shopping in Dotonbori"}
+];
+
+const BUDGET_ALT_RETURN = {
+  cat:"Alternative: Return flight direct (comfort option) instead of one-stop",
+  jpy:275200, inr:165000, aed:6425,
+  diff_jpy:214300, diff_inr:128500, diff_aed:5005
+};
+
+const OPTIONAL_EXTENSIONS = [
+  {
+    name:"Kanazawa (overnight side trip from Kyoto)",
+    days:"+2 days (14 → 16)",
+    detail:"Kyoto → Kanazawa via Thunderbird/Shinkansen, ~2h10m each way. Kenrokuen Garden (one of Japan's three great gardens) has free entry during cherry blossom season, plus the Higashi Chaya geisha district.",
+    jpy:30000, inr:18000, aed:690
+  },
+  {
+    name:"Ine & Miyama day tour (from Kyoto)",
+    days:"+1 day (on top of Kanazawa: 16 → 17)",
+    detail:"Full-day guided bus tour (~10 hrs) to Ine's boathouse village and Miyama's thatched-roof village, lunch included. No extra hotel night needed if it replaces a free Kyoto afternoon, but as a true addition it needs one more Kyoto night.",
+    jpy:20500, inr:12300, aed:475
+  }
+];
+
+function imgSearch(q){ return "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q); }
+function ytSearch(q){ return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); }
+
+const BLOOM_SPOTS = [
+  {name:"Kairakuen Plum Garden, Mito", day:"Day 4", bloom:"Plum (ume): mid-Feb to late March — festival runs to ~Mar 22", crowd:"Moderate, busier on weekends during the plum festival; weekday mornings are noticeably quieter."},
+  {name:"Meiji Jingu Shrine", day:"Day 3", bloom:"Some early sakura in the forest grounds by late March", crowd:"The grounds are huge so crowds spread out; the main shrine area gets busy on weekends, but the forest paths stay peaceful."},
+  {name:"Chureito Pagoda, Kawaguchiko", day:"Day 6", bloom:"Sakura + Mt Fuji: late March–mid April, one of Japan's most iconic combos", crowd:"Very popular photo spot — expect a queue for the classic angle, especially weekends. Arrive at opening time for a clearer shot."},
+  {name:"Lake Kawaguchiko", day:"Day 6", bloom:"Lakeside sakura late March–early April", crowd:"Moderate to heavy at the main viewpoints; the quieter north shore has fewer crowds."},
+  {name:"Hakone (Owakudani & Lake Ashi)", day:"Day 7", bloom:"Light sakura around the lake in early April", crowd:"Very popular regardless of season — the ropeway queues get long on weekends and holidays. Go early or on a weekday."},
+  {name:"Arashiyama Bamboo Grove", day:"Day 10", bloom:"Sakura along the Hozu River late March–early April", crowd:"Extremely crowded by mid-morning in bloom season — arriving before 8am makes a huge difference."},
+  {name:"Kinkaku-ji (Golden Pavilion)", day:"Day 10", bloom:"Sakura framing the pavilion late March–early April", crowd:"Steady crowds all day during bloom season; there's a single one-way path so it moves, but photos take patience."},
+  {name:"Fushimi Inari Shrine", day:"Day 9", bloom:"Not a major sakura spot, but pleasant in spring light", crowd:"Always busy — worse in sakura season. Going at 6:30–7am (as your plan already has) is genuinely the difference between empty and packed."},
+  {name:"Kiyomizu-dera Temple", day:"Day 9", bloom:"Sakura around the wooden stage late March–early April, with evening illumination some years", crowd:"One of Kyoto's most crowded sites in bloom season, especially afternoons — the approach lanes (Ninenzaka) get shoulder-to-shoulder."},
+  {name:"Philosopher's Path", day:"Day 11", bloom:"Cherry trees lining the canal, best early April", crowd:"Busy on weekends at peak bloom, but the path is long enough to spread people out — early morning or dusk is calmest."},
+  {name:"Nara Park", day:"Day 12", bloom:"Sakura scattered through the park late March–early April", crowd:"Crowded on weekends and holidays, especially near the main deer-feeding areas; the areas further from Todai-ji are quieter."},
+  {name:"Osaka Castle Park", day:"Day 14", bloom:"Nishinomaru Garden inside the castle grounds is a famous hanami spot, late March–early April", crowd:"Popular for hanami picnics on weekends; weekday visits are noticeably calmer."},
+  {name:"Miyajima (Itsukushima Shrine)", day:"Day 13", bloom:"Some cherry trees near the shrine and Mt Misen trail, though the floating torii is the main draw regardless of season", crowd:"Moderate-heavy year-round; the ferry queue and shrine approach get busiest around midday."},
+  {name:"Kenrokuen Garden, Kanazawa", day:"Optional extension", bloom:"Sakura late March–early April — entry is free during cherry blossom season", crowd:"Popular but far less crowded than Kyoto's big-name spots since fewer international tourists make the detour."},
+  {name:"Nakameguro Canal, Tokyo", day:"Day 3 (added)", bloom:"One of Tokyo's most famous canal-side sakura tunnels, peak late March–early April, especially lovely lit up at dusk", crowd:"Very popular in the evening during peak bloom — narrow paths get crowded, but it's worth it for the lighting."}
+];
+
+const KIMONO_SPOTS = [
+  {day:"Day 9 — Kyoto (Kiyomizu-dera/Gion)", name:"Kiyomizu-dera & Gion", note:"The classic choice — rental shops cluster right around Kiyomizu-dera (e.g. Wargo Kyoto Gion Store), with Sannenzaka/Ninenzaka's stone lanes and Yasaka Pagoda as a built-in photogenic backdrop. Best window: after Fushimi Inari, before the afternoon Gion stroll."},
+  {day:"Day 10 — Kyoto (Arashiyama)", name:"Arashiyama Bamboo Grove", note:"The bamboo grove itself is one of the most photographed kimono backdrops in Japan — some rental shops near Arashiyama Station offer same-day rental if you want a second kimono day."},
+  {day:"Day 13 — Miyajima", name:"Itsukushima Shrine", note:"Less common but stunning — the floating torii as a backdrop. Rental availability is more limited on the island itself, so this works better if you rent in Hiroshima before the ferry."}
+];
+
+const SHOP_LINKS = [
+  {name:"Stradivarius", url:"https://www.stradivarius.com/", note:"Good for long-sleeve maxi dresses in soft neutrals and mesh/print midi styles — search \"maxi dress\" or \"long sleeve dress\" once on site."},
+  {name:"Calliope", url:"https://www.calliope.style/", note:"Italian brand known for flowy midi/maxi dresses and blazers in muted earthy tones — matches the sage/olive palette that suits sakura backdrops."},
+  {name:"SHEIN", url:"https://ar.shein.com/", note:"Widest range — search \"long sleeve maxi dress\" or \"long sleeve modest dress\" to filter straight to full-length, sleeved styles."}
+];
+
+const OUTFIT_IDEAS = [
+  {
+    cat:"Layering Basics (pack these, mix into every look)",
+    items:[
+      "Thin thermal/heattech-style top and leggings as a base layer — cheap to buy at Uniqlo once you land",
+      "One long cardigan or knit sweater in a neutral tone",
+      "A structured light coat or denim jacket for wind — you already lean toward denim, this carries over well",
+      "A large scarf — doubles as warmth, a shrine head-cover if ever needed, and a sakura-toned photo prop"
+    ]
+  },
+  {
+    cat:"City Sightseeing Day (Tokyo, Osaka, Shibuya, Dotonbori)",
+    items:[
+      "Wide-leg or straight denim (like what you're already wearing) + an oversized striped or floral button-down, sleeves rolled",
+      "Comfortable sneakers — your pink Nikes or the Onitsuka Tigers from your shopping list",
+      "Light olive or sage long-sleeve top under the denim jacket for cooler mornings",
+      "Crossbody bag to keep hands free for photos"
+    ]
+  },
+  {
+    cat:"Temple & Shrine Days (Senso-ji, Fushimi Inari, Kiyomizu-dera)",
+    items:[
+      "A long-sleeve or 3/4-sleeve maxi dress — the floral denim pinafore style you wore to Arte Museum is a great template, just with sleeves underneath for the cold",
+      "Full-length hem, knees and shoulders covered as a general rule of thumb",
+      "Flat, comfortable shoes — some of these involve stairs and gravel paths",
+      "Keep prints soft and muted rather than bold, to match the calm setting"
+    ]
+  },
+  {
+    cat:"Sakura Photo Outfit (Shinjuku Gyoen, Ueno, Meiji Jingu)",
+    items:[
+      "Soft pastel pink, blush, or sage — something that complements rather than competes with the blossoms",
+      "A long-sleeve maxi dress or a long skirt with a fitted long-sleeve top — both flow beautifully in photos and keep you warm",
+      "Your green saree from the temple photo shows you love how movement looks in fabric — a long, flowy skirt will photograph the same way under sakura trees",
+      "Minimal jewelry, since the flowers are the real accessory"
+    ]
+  },
+  {
+    cat:"Evening / Dinner Out (Gion, Pontocho Alley, Dotonbori)",
+    items:[
+      "Smart-casual — a long-sleeve blouse with the wide-leg denim, or a long dress with sleeves and the cardigan layered on top",
+      "A little more polish than the day look, but nothing fussy — you'll be walking a fair bit",
+      "This is a good night for the watch and light jewelry you're often photographed in"
+    ]
+  },
+  {
+    cat:"Rainy / Ferry Day (Hakone, Miyajima)",
+    items:[
+      "Water-resistant jacket or the poncho from your packing list",
+      "Closed, grippy shoes — cobblestones and boat decks get slippery",
+      "Quick-dry trousers over jeans, since denim stays wet longer",
+      "Compact umbrella always in the bag"
+    ]
+  },
+  {
+    cat:"Ryokan Night (Hakone, Day 7)",
+    items:[
+      "Traveling light matters here — the ryokan provides a yukata for indoor/onsen wear",
+      "Bring simple, comfortable clothes for arrival and the walk to dinner — a long-sleeve top and soft trousers is ideal",
+      "Skip anything with a lot of layers or buttons; you'll be changing in and out of the yukata"
+    ]
+  }
+];
+
+const FLIGHT_VISA_DATA = {
+  outbound: [
+    {title:"OUTBOUND: Dubai → Tokyo Haneda (9 hrs 25 min direct)", details:"Japan Airlines, Emirates | Book 2–3 months ahead", direct:true},
+    {route:"Dubai DXB → Tokyo HND", type:"Direct", time:"9h 25m", inr_best:"₹39,591", inr_mid:"₹85,777", aed_best:"AED 1,540", aed_mid:"AED 3,350"}
+  ],
+  osaka_tokyo_transfer: [
+    {title:"OSAKA TO TOKYO (Day 14 evening): Shinkansen Osaka → Tokyo", details:"2.5 hours | Book via SmartEX app or JR ticket counter", type:"Shinkansen"},
+    {route:"Osaka Station → Tokyo Station / Shinjuku Station", time:"2h 15m - 2h 50m", inr:"₹13,000–15,000", aed:"AED 507–585", note:"Arrive Tokyo ~10-11 PM | Stay near Haneda/Narita for next morning flight"}
+  ],
+  return_flights: [
+    {title:"RETURN OPTIONS (Day 15 morning from Tokyo)", note:"✈️ Fly out early morning (6–8 AM flights) to catch affordable one-stop connections"},
+    {
+      title:"🔵 DIRECT (Fastest — most expensive)",
+      route:"Tokyo Haneda → Dubai DXB",
+      time:"11h 30m direct",
+      inr:"₹1,45,000–1,85,000",
+      aed:"AED 5,650–7,200",
+      airlines:"Japan Airlines, Emirates",
+      note:"Premium-priced but no connections"
+    },
+    {
+      title:"🟢 ONE-STOP via Bangkok (CHEAPEST)",
+      route:"Tokyo Haneda → Bangkok Suvarnabhumi → Dubai DXB",
+      time:"13–15 hrs total (incl. 2-3 hr layover)",
+      inr:"₹28,000–45,000",
+      aed:"AED 1,090–1,750",
+      airlines:"Thai Airways, Air Asia (budget option)",
+      note:"Huge savings | Budget option: Air Asia ₹28,000–35,000 (~AED 1,090–1,360)"
+    },
+    {
+      title:"🟢 ONE-STOP via Kuala Lumpur (GOOD VALUE)",
+      route:"Tokyo Haneda → Kuala Lumpur KUL → Dubai DXB",
+      time:"13–14 hrs total (incl. 2-3 hr layover)",
+      inr:"₹32,000–52,000",
+      aed:"AED 1,245–2,020",
+      airlines:"Malaysia Airlines, AirAsia X",
+      note:"Better than Bangkok, good flight times"
+    },
+    {
+      title:"🟡 ONE-STOP via Doha (PREMIUM ONE-STOP)",
+      route:"Tokyo Haneda → Doha (DOH) → Dubai DXB",
+      time:"13–14 hrs total (incl. 1.5-2 hr layover)",
+      inr:"₹55,000–75,000",
+      aed:"AED 2,140–2,920",
+      airlines:"Qatar Airways",
+      note:"Best one-stop comfort | Short layover"
+    },
+    {
+      title:"🟢 ONE-STOP to SHARJAH (ALTERNATIVE)",
+      route:"Tokyo Haneda → Bangkok or KL → Sharjah SHJ",
+      time:"13–15 hrs total",
+      inr:"₹25,000–40,000",
+      aed:"AED 975–1,560",
+      airlines:"Air Asia, Thai Airways (via partner)",
+      note:"Sharjah = less busy than Dubai | 30 min drive to Dubai"
+    }
+  ],
+  visa: {
+    timeline: [
+      "Week 8–6 before: Gather documents",
+      "Week 6–4 before: Book VFS appointment",
+      "Week 4–2 before: Submit at VFS",
+      "5–10 working days: Processing",
+      "Ready: Collect in ~7–10 days"
+    ],
+    costs: {
+      consulate: {label:"Japan Consulate Visa Fee", inr:"₹450–500", aed:"AED 17–19"},
+      vfs: {label:"VFS Service Fee", inr:"₹800", aed:"AED 31"},
+      courier: {label:"Courier Service (optional)", inr:"₹550", aed:"AED 21"},
+      total: {label:"TOTAL (VFS route)", inr:"₹1,250–1,350", aed:"AED 49–53"}
+    }
+  }
+};
+
+const ETIQUETTE = {
+  general: {
+    dos: [
+      "Carry cash — many shops are cash-only",
+      "Queue in an orderly line, whether for a train, an elevator, or a shop counter",
+      "Use both hands when giving or receiving money, cards, or gifts",
+      "Keep your voice down on trains and in quiet public spaces",
+      "Remove shoes wherever you see a raised floor or a genkan entryway",
+      "Bow slightly when greeting or thanking someone — no need to overdo it"
+    ],
+    donts: [
+      "Don't tip — it's not expected and can cause confusion",
+      "Don't eat or drink while walking through crowded streets",
+      "Don't talk on the phone on trains — switch to silent (\"manner mode\")",
+      "Don't stick chopsticks upright in rice or pass food chopstick-to-chopstick — both echo funeral rites",
+      "Don't jaywalk, even on empty streets",
+      "Don't assume every onsen accepts visible tattoos — check ahead"
+    ]
+  },
+  walking: {
+    title: "Which Side to Walk / Stand",
+    text: [
+      "On escalators: Tokyo and most of eastern Japan stand on the LEFT, walking space on the right. Osaka and the Kansai region (Kyoto, Osaka) do the opposite — stand on the RIGHT, walk on the left. Watch what locals do for a few seconds when you arrive in a new city and match it.",
+      "On streets/sidewalks: there's no strict legal rule for pedestrians, but since Japan drives on the left, the general flow tends to keep left too — it's a safe default in crowded areas like Takeshita Street or Nakamise-dori.",
+      "On stairs and narrow temple paths: keep left unless signage says otherwise."
+    ]
+  },
+  offends: {
+    title: "What Genuinely Offends — A Strict Checklist",
+    items: [
+      "Blowing your nose loudly in public — step aside or use a restroom instead",
+      "Pointing at people, or beckoning with your palm up (use a palm-down wave instead)",
+      "Pointing your feet at a person, a shrine, or a Buddha statue while seated",
+      "Sticking chopsticks upright in a rice bowl, or passing food directly chopstick-to-chopstick — both are funeral gestures",
+      "Speaking loudly on public transport or on your phone in a train car",
+      "Tipping — it can be seen as confusing or even a little insulting",
+      "Walking into someone's home, a temple's inner hall, or a fitting room without removing shoes",
+      "Photographing geiko/maiko up close or blocking their path in Gion without permission — parts of Gion legally fine tourists for this",
+      "Pouring your own drink at a shared table — pour for others, they'll pour for you",
+      "Blocking train doors or not letting passengers off before boarding",
+      "Wearing a rented kimono carelessly in a way that exposes the undergarments — ask your rental shop to double check before you leave"
+    ]
+  },
+  categories: [
+    {name:"Temples (Senso-ji, Kiyomizu-dera, Kinkaku-ji, Ginkaku-ji, Tenryu-ji, Todai-ji)", dos:[
+      "Rinse your hands (and mouth, optionally) at the temizuya water basin before entering",
+      "Bow slightly before passing through a temple gate",
+      "Dress modestly — shoulders and knees covered is a safe default",
+      "Remove shoes before stepping onto any tatami or raised wooden floor"
+    ], donts:[
+      "Don't speak loudly inside main halls",
+      "Don't photograph where signs say no photography — some inner halls restrict it"
+    ]},
+    {name:"Shrines (Meiji Jingu, Fushimi Inari, Itsukushima, Yasaka)", dos:[
+      "Walk to the side of the torii gate approach — the center path is reserved for the deity",
+      "At the offering hall: bow twice, clap twice, make a wish, bow once more",
+      "Toss a small coin into the offering box before praying, if you wish to"
+    ], donts:[
+      "Don't walk straight down the center of the approach path",
+      "Don't touch sacred ropes (shimenawa) or ornaments"
+    ]},
+    {name:"Onsen & your Ryokan night (Hakone)", dos:[
+      "Wash and rinse thoroughly at the shower stations before entering the bath",
+      "Tie up long hair so it doesn't touch the water",
+      "Keep your voice low — onsens are meant to be peaceful"
+    ], donts:[
+      "No swimsuits — onsens are bathed in fully undressed, by design",
+      "No phones or cameras in the bathing area",
+      "Many onsens don't allow visible tattoos — ask your ryokan in advance; some offer private baths or tattoo-cover stickers if needed"
+    ]},
+    {name:"Gion, Kyoto", dos:[
+      "Enjoy spotting a geiko or maiko respectfully from a distance"
+    ], donts:[
+      "Don't photograph or approach geiko/maiko without permission — parts of Gion legally fine tourists for this",
+      "Don't block the narrow lanes for photos"
+    ]},
+    {name:"Nara Park deer", dos:[
+      "Buy shika senbei (deer crackers) only from official stalls",
+      "Bow to a deer — many will bow back before you feed them"
+    ], donts:[
+      "Don't tease deer with food and pull it away — they can nip or headbutt",
+      "Don't feed them anything other than the official crackers"
+    ]},
+    {name:"Trains & Public Transport", dos:[
+      "Let passengers exit before you board",
+      "Stand on the correct side of the escalator (see the Which Side to Walk section above)",
+      "Offer priority seats to elderly, pregnant, or disabled passengers"
+    ], donts:[
+      "Don't eat on regular commuter trains (fine on long-distance Shinkansen)",
+      "Don't talk loudly or take calls",
+      "Don't block doors while looking at your phone"
+    ]}
+  ]
+};
+
+let progress = {}, notes = {}, packState = {}, shopState = {};
+let activeDay = 1, activeTab = 'today';
+
+async function loadState(){
+  try{ const r = await window.storage.get('itinerary-progress'); progress = r ? JSON.parse(r.value) : {}; }catch(e){ progress = {}; }
+  try{ const r = await window.storage.get('day-notes'); notes = r ? JSON.parse(r.value) : {}; }catch(e){ notes = {}; }
+  try{ const r = await window.storage.get('packing-state'); packState = r ? JSON.parse(r.value) : {}; }catch(e){ packState = {}; }
+  try{ const r = await window.storage.get('shopping-state'); shopState = r ? JSON.parse(r.value) : {}; }catch(e){ shopState = {}; }
+}
+async function saveProgress(){ try{ await window.storage.set('itinerary-progress', JSON.stringify(progress)); }catch(e){} }
+async function saveNotes(){ try{ await window.storage.set('day-notes', JSON.stringify(notes)); }catch(e){} }
+async function savePackState(){ try{ await window.storage.set('packing-state', JSON.stringify(packState)); }catch(e){} }
+async function saveShopState(){ try{ await window.storage.set('shopping-state', JSON.stringify(shopState)); }catch(e){} }
+
+function dayDone(d){ const arr = progress[d.n]; if(!arr) return false; return arr.length === d.items.length && arr.every(Boolean); }
+
+function renderRail(){
+  const rail = document.getElementById('dayRail');
+  rail.innerHTML = '';
+  DAYS.forEach(d=>{
+    const pill = document.createElement('div');
+    const crowdClass = d.crowd==='high' ? ' high' : (d.crowd==='weekend' ? ' weekend' : '');
+    pill.className = 'day-pill' + crowdClass + (d.n===activeDay?' active':'') + (dayDone(d)?' done':'');
+    pill.innerHTML = `<span class="num">${d.n}</span>${d.place.split(' ')[0]}`;
+    pill.onclick = ()=>{ activeDay = d.n; renderAll(); };
+    rail.appendChild(pill);
+  });
+}
+
+function renderItinerary(){
+  const view = document.getElementById('itineraryView');
+  const d = DAYS.find(x=>x.n===activeDay);
+  if(!progress[d.n]) progress[d.n] = d.items.map(()=>false);
+  const doneCount = progress[d.n].filter(Boolean).length;
+  let stepsHtml = d.items.map((it,i)=>{
+    const checked = progress[d.n][i];
+    return `<li class="${checked?'checked':''}">
+      <span class="dot" data-i="${i}"></span>
+      <span class="time">${it.time}</span>
+      <label data-i="${i}">${it.text}</label>
+      ${it.note ? `<span class="note">${it.note}</span>` : ''}
+      ${it.cost ? `<span class="cost">${it.cost}</span>` : ''}
+    </li>`;
+  }).join('');
+  let banner = '';
+  if(d.crowd==='high') banner = `<div class="crowd-banner high">🔴 High crowd risk — weekend + public holiday overlap. Expect this to be the most crowded day of your whole trip; go in with patience, not high photo expectations.</div>`;
+  else if(d.crowd==='weekend') banner = `<div class="crowd-banner weekend">🟠 Weekend/holiday — busier than a weekday, but manageable.</div>`;
+  view.innerHTML = `
+    <div class="card">
+      <p class="place">Day ${d.n} · ${d.place}${d.dow ? ' · '+d.dow : ''}</p>
+      <h2>${d.title}</h2>
+      ${banner}
+      <div class="progress-strip">
+        <span>${doneCount}/${d.items.length} done</span>
+        <div class="bar"><i style="width:${(doneCount/d.items.length*100)||0}%"></i></div>
+      </div>
+      <ul class="steps">${stepsHtml}</ul>
+    </div>`;
+  addDayExtras(d, view);
+  view.querySelectorAll('[data-i]').forEach(el=>{
+    el.onclick = ()=>{
+      const i = +el.getAttribute('data-i');
+      progress[d.n][i] = !progress[d.n][i];
+      saveProgress(); renderItinerary(); renderRail();
+    };
+  });
+}
+
+function renderPacking(){
+  const view = document.getElementById('packingView');
+  let html = `<h2 class="section-title">Packing List</h2>`;
+  Object.keys(PACKING).forEach(group=>{
+    html += `<div class="pack-group"><h3>${group}</h3>`;
+    PACKING[group].forEach((item,i)=>{
+      const key = 'pack-'+group+'-'+i;
+      const checked = !!packState[key];
+      html += `<label class="pack-item ${checked?'checked':''}"><input type="checkbox" data-key="${key}" ${checked?'checked':''}><span>${item}</span></label>`;
+    });
+    html += `</div>`;
+  });
+  view.innerHTML = html;
+  view.querySelectorAll('input[type=checkbox][data-key]').forEach(cb=>{
+    cb.onchange = ()=>{ packState[cb.getAttribute('data-key')] = cb.checked; savePackState(); renderPacking(); };
+  });
+}
+
+function renderShopping(){
+  const view = document.getElementById('shoppingView');
+  let html = `<h2 class="section-title">Shopping List</h2><p class="section-sub">Curated must-buys — alcohol/sake left out on purpose.</p>`;
+
+  html += `<div class="info-card" style="border-color:var(--gold);"><h3>Low Priority This Trip</h3>
+    <p>Shopping isn't a focus for you — most of these items are also available in Dubai, so there's no pressure to hunt everything down. Treat the list below as options for genuinely Japan-exclusive things (regional snacks, Kyoto crafts, omamori, matcha) rather than a checklist to complete. If a shopping block on your Plan tab (Ginza, Shinsaibashi, Dotonbori) doesn't appeal on the day, skip it without guilt — that time can just as easily become extra rest or an extra photo stop.</p>
+  </div>`;
+
+  html += `<h3 class="section-title" style="font-size:16px;">🌟 Top 10 — Don't Come Back Without It</h3>
+    <p class="section-sub">If luggage space or budget gets tight, prioritize these over everything else below.</p>
+    <div class="pack-group">`;
+  TOP10_MUST_BUY.forEach((item,i)=>{
+    const key = 'shop-top10-'+i;
+    const checked = !!shopState[key];
+    html += `<label class="pack-item ${checked?'checked':''}"><input type="checkbox" data-key="${key}" ${checked?'checked':''}><span>${i+1}. ${item}</span></label>`;
+  });
+  html += `</div>`;
+
+  html += `<h3 class="section-title" style="font-size:16px; margin-top:20px;">Shop by City</h3>
+    <p class="section-sub">Tokyo for variety + your daughters' shopping, Kyoto for authentic traditional souvenirs, Osaka for snacks + final restocking — so you're not carrying everything the whole trip.</p>`;
+  SHOP_BY_CITY.forEach(c=>{
+    html += `<div class="info-card"><h3>${c.city}</h3><p class="area">${c.area}</p>`;
+    c.stores.forEach(s=>{
+      html += `<p style="margin-top:8px;"><strong>${s.name}</strong> — ${s.note}</p>`;
+      if(s.items && s.items.length){
+        html += `<table style="margin-top:4px;"><tr><th>Item</th><th>JPY</th><th>AED</th><th>INR</th></tr>`;
+        s.items.forEach(it=>{
+          html += `<tr><td>${it.n}</td><td>${it.jpy}</td><td>${it.aed}</td><td>${it.inr}</td></tr>`;
+        });
+        html += `</table>`;
+      }
+    });
+    if(c.specials){
+      html += `<p style="margin-top:10px; font-weight:700; color:var(--gold); font-size:12px;">Kyoto-specific purchases</p>
+        <table><tr><th>Item</th><th>JPY</th><th>AED</th><th>INR</th></tr>`;
+      c.specials.forEach(it=>{
+        html += `<tr><td>${it.n}</td><td>${it.jpy}</td><td>${it.aed}</td><td>${it.inr}</td></tr>`;
+      });
+      html += `</table>`;
+    }
+    if(c.pick_for_you){
+      html += `<p style="margin-top:10px; font-style:italic; color:var(--sakura-deep);">⭐ Pick for you: ${c.pick_for_you}</p>`;
+    }
+    html += `</div>`;
+  });
+
+  html += `<h3 class="section-title" style="font-size:16px; margin-top:20px;">Shop by Family Member</h3>
+    <p class="section-sub">A separate small allowance for each daughter makes the shopping itself more fun for them.</p>`;
+  SHOP_BY_PERSON.forEach(p=>{
+    html += `<div class="info-card"><h3>${p.who}</h3>${p.items.map((it,i)=>`<p>${i+1}. ${it}</p>`).join('')}</div>`;
+  });
+
+  html += `<div class="info-card" style="border-color:var(--danger);"><h3>⚠️ Tax-Free Shopping Change for March 2027</h3>
+    <p>Japan's tax-free system changes on November 1, 2026. For your trip, you'll generally pay the tax-inclusive price at the shop and get the consumption-tax refund after customs confirms you're taking the goods out of Japan — not the old instant deduction at the counter. The ¥5,000 minimum per store/day still applies. Keep your passport on you for any major shopping day.</p>
+  </div>`;
+
+  html += `<h3 class="section-title" style="font-size:16px; margin-top:20px;">General Categories</h3>`;
+  Object.keys(SHOPPING_CATEGORIES).forEach(group=>{
+    html += `<div class="pack-group"><h3>${group}</h3>`;
+    SHOPPING_CATEGORIES[group].forEach((item,i)=>{
+      const key = 'shop-'+group+'-'+i;
+      const checked = !!shopState[key];
+      html += `<label class="pack-item ${checked?'checked':''}"><input type="checkbox" data-key="${key}" ${checked?'checked':''}><span>${item}</span></label>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div class="pack-group"><h3>Where to Shop</h3>`;
+  SHOP_PLACES_BY_ITEM.forEach(p=>{
+    html += `<div class="shop-place"><span><strong>${p.area}</strong> — ${p.spots}</span></div>`;
+  });
+  html += `</div>`;
+  view.innerHTML = html;
+  view.querySelectorAll('input[type=checkbox][data-key]').forEach(cb=>{
+    cb.onchange = ()=>{ shopState[cb.getAttribute('data-key')] = cb.checked; saveShopState(); renderShopping(); };
+  });
+}
+
+function renderFood(){
+  const view = document.getElementById('foodView');
+  let html = `<h2 class="section-title">Halal Food Guide</h2>`;
+  HALAL_FOOD.forEach(c=>{
+    html += `<div class="info-card"><h3>${c.city}</h3>${c.places.map(p=>`<p>• ${p}</p>`).join('')}</div>`;
+  });
+  html += `<h2 class="section-title" style="margin-top:20px;">Desserts to Try</h2><p class="section-sub">Mostly plant/dairy-based sweets, no alcohol — worth seeking out along the way.</p>`;
+  html += `<div class="info-card">`;
+  DESSERTS_TO_TRY.forEach(d=>{
+    html += `<p><strong>${d.name}</strong> — ${d.note}</p>`;
+  });
+  html += `</div>`;
+  view.innerHTML = html;
+}
+
+function renderJapanese(){
+  const view = document.getElementById('japaneseView');
+  let html = `<h2 class="section-title">Essential Phrases</h2><p class="section-sub">Learn these phrases to get around comfortably!</p>`;
+  JAPANESE_PHRASES.forEach(cat=>{
+    html += `<div class="pack-group"><h3>${cat.cat}</h3>`;
+    cat.phrases.forEach(ph=>{
+      html += `<div class="phrase-box"><span class="en">${ph.en}</span><span class="jp">${ph.jp}</span><span class="romaji">${ph.romaji}</span></div>`;
+    });
+    html += `</div>`;
+  });
+  view.innerHTML = html;
+}
+
+function renderFlightVisa(){
+  const view = document.getElementById('flightVisaView');
+  let html = `<h2 class="section-title">Flights & Visa</h2>`;
+  
+  html += `<div class="info-card"><h3>✈️ Outbound: Dubai → Tokyo Haneda</h3>
+    <p style="font-size:11px; color:var(--gold); margin-bottom:8px;">Direct flight | 9 hrs 25 min</p>
+    <table>
+      <tr><th>Price Level</th><th>INR</th><th>AED</th></tr>
+      <tr><td>Budget (2–3 mo ahead)</td><td>₹39,591</td><td>AED 1,540</td></tr>
+      <tr><td>Mid-range</td><td>₹85,777</td><td>AED 3,350</td></tr>
+    </table>
+  </div>`;
+
+  html += `<div class="info-card"><h3>🚄 Day 14 Evening: Osaka → Tokyo (Shinkansen)</h3>
+    <p>Osaka Station → Tokyo Station or Shinjuku Station</p>
+    <p><strong>2h 15m – 2h 50m</strong> | <strong>₹13,000–15,000</strong> (~AED 507–585)</p>
+    <p style="font-size:11px; color:var(--ink-soft); margin-top:6px;">✓ Arrive Tokyo ~10–11 PM | Rest near Haneda/Narita</p>
+  </div>`;
+
+  html += `<div class="info-card"><h3>✈️ Return: Tokyo → Dubai/Sharjah (Day 15 morning)</h3>
+    <p style="font-size:11px; color:var(--gold); margin-bottom:10px;">Early flights 6–8 AM maximize savings with one-stop options</p>
+    
+    <div class="flight-box">
+      <span class="label">🔵 DIRECT (Most Expensive)</span>
+      <span class="route">Tokyo Haneda → Dubai DXB</span>
+      <span class="details">11h 30m direct | Japan Airlines, Emirates</span>
+      <span class="price">₹1,45,000–1,85,000 (~AED 5,650–7,200)</span>
+      <span style="font-size:10px; color:var(--ink-soft);">✓ Fastest but premium-priced</span>
+    </div>
+
+    <div class="flight-box onestop">
+      <span class="label">🟢 CHEAPEST: ONE-STOP via Bangkok</span>
+      <span class="route">Tokyo HND → Bangkok BKK → Dubai DXB</span>
+      <span class="details">13–15 hrs total (incl. 2–3 hr layover)</span>
+      <span class="price">Budget: ₹28,000–35,000 (~AED 1,090–1,360) | Standard: ₹28,000–45,000 (~AED 1,090–1,750)</span>
+      <span style="font-size:10px; color:var(--leaf);">✓ Air Asia budget flights | Huge savings</span>
+    </div>
+
+    <div class="flight-box onestop">
+      <span class="label">🟢 GOOD VALUE: ONE-STOP via Kuala Lumpur</span>
+      <span class="route">Tokyo HND → Kuala Lumpur KUL → Dubai DXB</span>
+      <span class="details">13–14 hrs total (incl. 2–3 hr layover)</span>
+      <span class="price">₹32,000–52,000 (~AED 1,245–2,020)</span>
+      <span style="font-size:10px; color:var(--leaf);">✓ Malaysia Airlines, AirAsia X | Better than Bangkok</span>
+    </div>
+
+    <div class="flight-box onestop">
+      <span class="label">🟡 PREMIUM ONE-STOP: Doha (Qatar Airways)</span>
+      <span class="route">Tokyo HND → Doha DOH → Dubai DXB</span>
+      <span class="details">13–14 hrs total (incl. 1.5–2 hr layover)</span>
+      <span class="price">₹55,000–75,000 (~AED 2,140–2,920)</span>
+      <span style="font-size:10px; color:var(--leaf);">✓ Best comfort one-stop | Short layover</span>
+    </div>
+
+    <div class="flight-box onestop">
+      <span class="label">🟢 ALTERNATIVE: One-stop to Sharjah</span>
+      <span class="route">Tokyo HND → Bangkok/KL → Sharjah SHJ</span>
+      <span class="details">13–15 hrs total | Sharjah = 30 min to Dubai</span>
+      <span class="price">₹25,000–40,000 (~AED 975–1,560)</span>
+      <span style="font-size:10px; color:var(--leaf);">✓ Less busy than Dubai | Lowest prices</span>
+    </div>
+  </div>`;
+
+  html += `<div class="info-card"><h3>📋 Visa Processing (Apply 4–8 weeks before Mar 19)</h3>
+    <p style="font-size:11px; color:var(--gold); margin-bottom:8px;">Timeline: Weeks 8→6 gather docs | 6→4 book VFS | 4→2 submit | 5–10 days processing | Ready in ~7–10 days</p>
+    <table>
+      <tr><th>Fee</th><th>INR</th><th>AED</th></tr>
+      <tr><td>Consulate Visa Fee</td><td>₹450–500</td><td>AED 17–19</td></tr>
+      <tr><td>VFS Service Fee</td><td>₹800</td><td>AED 31</td></tr>
+      <tr><td>Courier (optional)</td><td>₹550</td><td>AED 21</td></tr>
+      <tr style="border-top:2px solid var(--ink); font-weight:700;"><td>TOTAL</td><td>₹1,250–1,350</td><td>AED 49–53</td></tr>
+    </table>
+  </div>`;
+
+  view.innerHTML = html;
+}
+
+function renderInfo(){
+  const view = document.getElementById('infoView');
+  let html = `<div class="info-card"><h3>General Do's</h3>`;
+  ETIQUETTE.general.dos.forEach(d=> html += `<p class="do">✓ ${d}</p>`);
+  html += `</div><div class="info-card"><h3>General Don'ts</h3>`;
+  ETIQUETTE.general.donts.forEach(d=> html += `<p class="dont">✕ ${d}</p>`);
+  html += `</div>`;
+  html += `<div class="info-card"><h3>🚶 ${ETIQUETTE.walking.title}</h3>`;
+  ETIQUETTE.walking.text.forEach(t=> html += `<p style="margin-top:6px;">${t}</p>`);
+  html += `</div>`;
+  html += `<div class="info-card" style="border-color:var(--danger);"><h3>⚠️ ${ETIQUETTE.offends.title}</h3>`;
+  ETIQUETTE.offends.items.forEach(i=> html += `<p class="dont">✕ ${i}</p>`);
+  html += `</div>`;
+  html += `<h2 class="section-title" style="margin-top:18px;">Etiquette by Location</h2>`;
+  ETIQUETTE.categories.forEach(c=>{
+    html += `<div class="info-card"><h3>${c.name}</h3>`;
+    c.dos.forEach(d=> html += `<p class="do">✓ ${d}</p>`);
+    c.donts.forEach(d=> html += `<p class="dont">✕ ${d}</p>`);
+    html += `</div>`;
+  });
+  view.innerHTML = html;
+}
+
+function renderRyokan(){
+  const view = document.getElementById('ryokanView');
+  let html = `<h2 class="section-title">Ryokan & Onsen — Day 7, Hakone</h2>
+    <p class="section-sub">Your signature night. Here's how to choose.</p>`;
+  RYOKAN_OPTIONS.forEach(r=>{
+    html += `<div class="info-card">
+      <p class="area">${r.tier}</p>
+      <h3>${r.name}</h3>
+      <p style="font-weight:700; font-size:12.5px; color:var(--sakura-deep); margin-bottom:6px;">${r.tagline}</p>
+      <p>${r.desc}</p>
+    </div>`;
+  });
+  html += `<h2 class="section-title" style="margin-top:20px;">Full Comparison</h2>
+    <p class="section-sub">Prices are approximate per night for 2 guests, sourced from booking aggregators — they vary a lot by season, room type, and dates, and sakura season pushes them up. Always check live rates before booking. *Fukuzumiro's rate wasn't directly available, so this is an estimate based on comparable Hakone ryokans — verify directly.</p>
+    <div class="info-card" style="overflow-x:auto;">
+    <table style="min-width:560px;">
+      <tr><th>Ryokan</th><th>Traditional</th><th>Onsen</th><th>Budget</th><th>My Take</th><th>INR/night</th><th>AED/night</th></tr>`;
+  RYOKAN_COMPARISON.forEach(r=>{
+    html += `<tr><td><strong>${r.name}</strong></td><td>${r.traditional}</td><td>${r.onsen}</td><td>${r.budget}</td><td>${r.take}</td><td>${r.inr}</td><td>${r.aed}</td></tr>`;
+  });
+  html += `</table></div>`;
+  html += `<div class="info-card"><h3>Booking Tips</h3>`;
+  RYOKAN_BOOKING_TIPS.forEach(t=>{ html += `<p>• ${t}</p>`; });
+  html += `</div>`;
+  view.innerHTML = html;
+}
+
+function renderBudget(){
+  const view = document.getElementById('budgetView');
+  const totalJpy = BUDGET_BREAKDOWN.reduce((s,r)=>s+r.jpy,0);
+  const totalInr = BUDGET_BREAKDOWN.reduce((s,r)=>s+r.inr,0);
+  const totalAed = BUDGET_BREAKDOWN.reduce((s,r)=>s+r.aed,0);
+
+  let html = `<h2 class="section-title">Complete Travel Budget</h2>
+    <p class="section-sub">Visa to shopping, everything in one place — approximate planning figures per solo traveler. Rates fluctuate daily, so re-check before you book or exchange money.</p>
+    <div class="info-card" style="overflow-x:auto;">
+    <table style="min-width:480px;">
+      <tr><th>Category</th><th>JPY</th><th>INR</th><th>AED</th></tr>`;
+  BUDGET_BREAKDOWN.forEach(r=>{
+    html += `<tr><td>${r.cat}</td><td>¥${r.jpy.toLocaleString()}</td><td>₹${r.inr.toLocaleString()}</td><td>${r.aed.toLocaleString()}</td></tr>`;
+  });
+  html += `<tr class="total-row"><td>GRAND TOTAL</td><td>¥${totalJpy.toLocaleString()}</td><td>₹${totalInr.toLocaleString()}</td><td>${totalAed.toLocaleString()}</td></tr>
+    </table></div>`;
+
+  html += `<div class="info-card" style="border-color:var(--leaf);"><h3>✓ Confirmed, Not Just Estimated</h3>
+    <p>Two line items above are now backed by real reviews, not just typical pricing: Kairakuen's plum season (Day 4) and the Camellia FLOWER private tea ceremony with kimono (Day 9, ¥13,000) — reviewers specifically say the kimono add-on is worth the extra cost. Both are booked in at the fuller, recommended price rather than the bare-minimum option.</p>
+  </div>`;
+
+  html += `<h3 class="section-title" style="margin-top:18px; font-size:16px;">Cost by Location</h3>
+    <p class="section-sub">A rough sense of what to budget per stop, not per category — useful for planning cash withdrawals as you move through the trip.</p>
+    <div class="info-card">`;
+  COST_BY_LOCATION.forEach(c=>{
+    html += `<p style="margin-top:8px;"><strong>${c.loc}</strong> — ${c.jpy}<br><span style="font-size:12px; color:var(--ink-soft);">${c.note}</span></p>`;
+  });
+  html += `</div>`;
+
+  html += `<h3 class="section-title" style="margin-top:18px; font-size:16px;">Optional Extensions</h3>
+    <p class="section-sub">Not currently in your 14-day plan — here's the real cost and schedule impact if you want to add them.</p>`;
+  let extJpy = 0, extInr = 0, extAed = 0;
+  OPTIONAL_EXTENSIONS.forEach(e=>{
+    extJpy += e.jpy; extInr += e.inr; extAed += e.aed;
+    html += `<div class="info-card">
+      <h3>${e.name}</h3>
+      <p class="area">${e.days}</p>
+      <p>${e.detail}</p>
+      <p style="margin-top:6px; font-weight:700; color:var(--danger);">+¥${e.jpy.toLocaleString()} / +₹${e.inr.toLocaleString()} / +AED ${e.aed.toLocaleString()}</p>
+    </div>`;
+  });
+  html += `<div class="info-card" style="border-color:var(--gold);">
+    <h3>If You Add Both</h3>
+    <p>Trip grows from 14 to 17 days.</p>
+    <p style="margin-top:6px; font-weight:700;">New Grand Total: ¥${(totalJpy+extJpy).toLocaleString()} / ₹${(totalInr+extInr).toLocaleString()} / AED ${(totalAed+extAed).toLocaleString()}</p>
+  </div>`;
+
+  html += `<div class="info-card">
+    <h3>If You Fly Direct Instead</h3>
+    <p>${BUDGET_ALT_RETURN.cat}</p>
+    <p style="margin-top:6px;">New return flight cost: ¥${BUDGET_ALT_RETURN.jpy.toLocaleString()} / ₹${BUDGET_ALT_RETURN.inr.toLocaleString()} / AED ${BUDGET_ALT_RETURN.aed.toLocaleString()}</p>
+    <p style="color:var(--danger); font-weight:700; margin-top:4px;">Adds +¥${BUDGET_ALT_RETURN.diff_jpy.toLocaleString()} / +₹${BUDGET_ALT_RETURN.diff_inr.toLocaleString()} / +AED ${BUDGET_ALT_RETURN.diff_aed.toLocaleString()} to the grand total</p>
+  </div>`;
+
+  html += `<div class="info-card">
+    <h3>Notes</h3>
+    <p>• Accommodation includes a mid-range ryokan night (~Masutomi Ryokan level) — pick Fukuzumiro or Hakone Senkei from the Ryokan tab and this line rises.</p>
+    <p>• Shopping is a discretionary baseline — your Shop tab list may run higher once you start ticking things off.</p>
+    <p>• Outbound flight must land at Haneda (direct) — only the return leg has a one-stop savings option.</p>
+    <p>• This excludes travel insurance and any optional GetYourGuide tours beyond the Maiko evening already costed in Attractions.</p>
+  </div>`;
+
+  view.innerHTML = html;
+}
+
+function renderOutfits(){
+  const view = document.getElementById('outfitView');
+  let html = `<h2 class="section-title">Outfit Ideas — Sakura Season</h2>
+    <p class="section-sub">Built around your style — flowy florals, relaxed denim, easy layers — for March weather (cold mornings, milder afternoons, occasional rain). All picks below are long-length and sleeved, no sleeveless pieces.</p>`;
+  OUTFIT_IDEAS.forEach(o=>{
+    html += `<div class="info-card"><h3>${o.cat}</h3>${o.items.map(i=>`<p>• ${i}</p>`).join('')}</div>`;
+  });
+  html += `<h2 class="section-title" style="margin-top:20px;">Shop These Shapes & Colors</h2>
+    <p class="section-sub">Each brand's current stock changes constantly, so these are direct links to browse rather than fixed photos — search "long sleeve maxi dress" on each to jump straight to the right shape.</p>`;
+  SHOP_LINKS.forEach(s=>{
+    html += `<div class="info-card">
+      <h3>${s.name}</h3>
+      <p>${s.note}</p>
+      <p style="margin-top:6px;"><a href="${s.url}" target="_blank" style="color:var(--indigo); font-weight:700;">Browse ${s.name} →</a></p>
+    </div>`;
+  });
+  html += `<h2 class="section-title" style="margin-top:20px;">Kimono Photo Experience</h2>
+    <p class="section-sub">Where to rent a kimono and hire a photographer, tied to the days you're already there.</p>`;
+  KIMONO_SPOTS.forEach(k=>{
+    html += `<div class="info-card">
+      <p class="area">${k.day}</p>
+      <h3>${k.name}</h3>
+      <p>${k.note}</p>
+    </div>`;
+  });
+  html += `<div class="info-card"><h3>How to Book</h3>
+    <p>• Kimono rental + professional photoshoot packages run roughly ¥3,000–8,000 for a 30-min–1-hour session (e.g. Wargo Kyoto Gion Store, or GetYourGuide/Klook "Kimono rental + photoshoot Kiyomizu-dera" listings).</p>
+    <p>• Book the morning slot if possible — better light, and the kimono still looks crisp before a full day of walking.</p>
+    <p>• For a dedicated private photographer (not a kimono-shop add-on), Flytographer (already in your Info → Apps tab) lets you book a local photographer for a session in Kyoto separately from the kimono rental.</p>
+  </div>`;
+  view.innerHTML = html;
+}
+
+function appStoreLink(name){ return "https://apps.apple.com/search?term=" + encodeURIComponent(name); }
+
+const APPS_TO_INSTALL = [
+  {cat:"Booking & Discounts", items:[
+    {name:"Klook", url:"https://apps.apple.com/us/app/klook-travel-activities/id961850126", desc:"attractions, transport passes, kimono/photoshoot bookings, often cheaper than buying on-site"},
+    {name:"GetYourGuide", url:"https://apps.apple.com/us/app/getyourguide-tours-tickets/id705079381", desc:"day tours, tickets, the Gion tea ceremony experience"},
+    {name:"Japan Travel Discount Coupons", url:"https://apps.apple.com/jp/app/japan-travel-discount-coupons/id6449156306", desc:"free coupons for BicCamera, Don Quijote, Matsumoto Kiyoshi, and cosmetics stores; has a coupon map"}
+  ]},
+  {cat:"Rideshare & Taxis", items:[
+    {name:"GO — Taxi App for Japan", url:"https://apps.apple.com/us/app/go-taxi-app-for-japan/id1254341709", desc:"Japan's largest taxi-hailing app, English interface, widely available in all your cities"},
+    {name:"Uber", url:appStoreLink("Uber"), desc:"works in Tokyo and Osaka, more limited coverage elsewhere"}
+  ]},
+  {cat:"Metro & Train Tickets", items:[
+    {name:"Japan Travel by NAVITIME", url:"https://apps.apple.com/app/id686373726", desc:"the most complete all-in-one route planner: trains, subways, buses, walking directions, fares"},
+    {name:"SmartEX", url:appStoreLink("SmartEX Japan"), desc:"reserve Shinkansen seats from your phone (already in your Trip tab)"},
+    {name:"Mobile Suica", url:appStoreLink("Mobile Suica"), desc:"top up your IC card from your phone instead of finding a machine (iPhone Wallet-integrated)"}
+  ]},
+  {cat:"Metro Live / Real-Time Status", items:[
+    {name:"Japan Transit Planner (Norikae Annai)", url:"https://apps.apple.com/app/id299490481", desc:"by Jorudan — the app locals actually use for real-time delays, platform changes, and live train status, more current than Google Maps during disruptions"}
+  ]},
+  {cat:"All-in-One Tourist Helper", items:[
+    {name:"TABIMORI", url:appStoreLink("Tabimori"), desc:"Narita Airport's official tourist app: weather forecast, free wifi spot map, currency converter, phrasebook, and short how-to guides for uniquely Japanese situations (using an onsen, high-tech toilets, etc.)"}
+  ]},
+  {cat:"Tax-Free Shopping Refunds", items:[
+    {name:"No dedicated app needed", url:null, desc:"Japan processes tax-free refunds instantly at the point of sale. Just show your passport at checkout in participating stores (look for the \"Tax-Free\" sign) and the tax is deducted immediately, unlike Europe's airport-refund model"}
+  ]},
+  {cat:"Messaging", items:[
+    {name:"LINE", url:appStoreLink("LINE"), desc:"Japan's dominant messaging app; some restaurants and tour operators communicate booking confirmations through it"},
+    {name:"WhatsApp", url:appStoreLink("WhatsApp Messenger"), desc:"for calling/messaging family in Dubai and India"}
+  ]},
+  {cat:"Payments in Japan", items:[
+    {name:"PayPay", url:"https://apps.apple.com/jp/app/paypay/id1435783608", desc:"Japan's dominant QR payment app; some tourist versions now accept foreign cards, useful at smaller shops that don't take foreign credit cards"}
+  ]}
+];
+
+const APPS_FOR_INDIANS = [
+  {cat:"Money & Currency", items:[
+    {name:"Wise", url:appStoreLink("Wise"), desc:"best real exchange rates for converting AED/INR to JPY, much cheaper than airport counters or most cards"}
+  ]},
+  {cat:"Payments in Japan", items:[
+    {name:"IC card (Suica/Pasmo)", url:null, desc:"already covered in your Plan tab, but it doubles as a payment method at konbini and vending machines"}
+  ]},
+  {cat:"eSIM for Japan — Best Data Pack", items:[
+    {name:"Airalo", url:appStoreLink("Airalo eSIM"), desc:"buy the \"Moshi Moshi\" Japan eSIM, 20GB / 30 days, ~$26 (~₹2,300 / AED 95). Covers your full 14 days comfortably, runs on SoftBank + KDDI, easiest app to set up. Install and pay BEFORE you fly on Dubai wifi, activate on landing"},
+    {name:"Ubigi", url:appStoreLink("Ubigi eSIM"), desc:"alternative if you want stronger rural coverage — 10GB for ~$17, or unlimited 7-day for ~$25. Runs on NTT DOCOMO, better coverage in Hakone, Kawaguchiko, Mito, and Miyajima"}
+  ]},
+  {cat:"A Note on Community Apps", items:[
+    {name:null, url:null, desc:"I couldn't verify a specific, currently-active Malayali or Indian community app/group for Japan travel, so I'm not going to guess a name — a quick Facebook/Instagram search for \"Malayalees in Japan\" or \"Indians in Tokyo\" closer to your trip will surface active groups with current, local advice."}
+  ]}
+];
+
+const EMERGENCY_CONTACTS = {
+  japan_general: [
+    {label:"Police", number:"110", note:"Japan-wide emergency police number"},
+    {label:"Fire / Ambulance", number:"119", note:"Japan-wide emergency fire and medical number"},
+    {label:"Japan Visitor Hotline (JNTO)", number:"050-3816-2787", note:"24 hours, 365 days — English, Chinese, Korean, Japanese. For accidents, illness, disasters, or general help as a foreign visitor. From abroad: +81-50-3816-2787"},
+    {label:"JNTO Tourist Info Call Center", number:"050-3416-0010", note:"9:00 AM–5:00 PM daily — general tourist information and itinerary help, English/Chinese/Korean/Japanese"}
+  ],
+  indian_missions: [
+    {label:"Embassy of India, Tokyo — General Reception", number:"+81-3-3262-2397", note:"0900–1730 JST, working days. Address: 2-2-11 Kudan-Minami, Chiyoda-ku, Tokyo"},
+    {label:"Embassy of India, Tokyo — Emergency Helpline", number:"+81-80-3301-5242", note:"24x7, for Indian nationals in distress only — Call, WhatsApp, or SMS. Email: sscons.tokyo@mea.gov.in"},
+    {label:"Embassy of India, Tokyo — General Queries (non-consular)", number:"+81-90-3892-9291", note:"24x7 — Call, WhatsApp, or SMS"},
+    {label:"Consulate General of India, Osaka-Kobe — Office", number:"+81-6-6261-7299", note:"Office hours. Address: 10F, Semba I.S. Bldg, 1-9-26 Kyutaromachi, Chuo-ku, Osaka"},
+    {label:"Consulate General of India, Osaka-Kobe — Emergency", number:"+81-80-2524-1798", note:"For Indian nationals in an emergency only. Alt: +81-80-8805-2207"}
+  ]
+};
+
+function renderApps(){
+  const view = document.getElementById('appsView');
+  let html = `<h2 class="section-title">Apps to Install from the App Store</h2>
+    <p class="section-sub">Download all of these before you fly — set up while on Dubai wifi. Verified App Store links where confirmed; a couple open an App Store search since the exact listing wasn't independently confirmed.</p>`;
+  APPS_TO_INSTALL.forEach(a=>{
+    html += `<div class="info-card"><h3>${a.cat}</h3>`;
+    a.items.forEach(i=>{
+      if(i.url){
+        html += `<p>• <a href="${i.url}" target="_blank" style="color:var(--indigo); font-weight:700;">${i.name}</a> — ${i.desc}</p>`;
+      } else {
+        html += `<p>• <strong>${i.name}:</strong> ${i.desc}</p>`;
+      }
+    });
+    html += `</div>`;
+  });
+  html += `<h2 class="section-title" style="margin-top:20px;">Best for You Specifically</h2>
+    <p class="section-sub">Focused on what's genuinely useful and affordable for an Indian traveler from Dubai.</p>`;
+  APPS_FOR_INDIANS.forEach(a=>{
+    html += `<div class="info-card"><h3>${a.cat}</h3>`;
+    a.items.forEach(i=>{
+      if(i.name && i.url){
+        html += `<p>• <a href="${i.url}" target="_blank" style="color:var(--indigo); font-weight:700;">${i.name}</a> — ${i.desc}</p>`;
+      } else if(i.name){
+        html += `<p>• <strong>${i.name}:</strong> ${i.desc}</p>`;
+      } else {
+        html += `<p>${i.desc}</p>`;
+      }
+    });
+    html += `</div>`;
+  });
+  view.innerHTML = html;
+}
+
+const MISTAKES_TO_AVOID = {
+  indian: [
+    "Expecting to bargain — haggling isn't part of Japanese shopping culture, even in markets like Nishiki or Dotonbori. Prices are fixed almost everywhere",
+    "Assuming spicy food will be easy to find — Japanese cuisine is generally mild; carry a small stash of chili flakes/pickle from home if you'll miss the heat, rather than expecting restaurants to spice things up on request",
+    "Packing excessive dry snacks/masalas 'just in case' — between konbini meals, halal options already mapped for you, and Indian restaurants in Tokyo/Osaka, you likely need far less than you think",
+    "Expecting loud bargaining or haggling-style friendliness with shopkeepers — Japanese service is warm but formal; a bow and a quiet 'arigatou gozaimasu' goes further than enthusiastic small talk",
+    "Assuming taxis are the cheap default like autos/rickshaws back home — Japanese taxis are metered and expensive by comparison; trains are both cheaper and faster for most of your route",
+    "Bringing a inch of Indian spices or pickles without checking customs — most are fine in small personal quantities, but avoid anything with meat content (customs can be strict on meat products specifically)"
+  ],
+  general: [
+    "Not reserving Shinkansen seats ahead in peak sakura season — unreserved cars can mean standing for a 2+ hour journey",
+    "Assuming credit cards work everywhere — Japan is still cash-heavy outside major chains; carry enough yen, especially for temples, small eateries, and rural stops like Kawaguchiko/Miyajima",
+    "Underestimating walking distances — most 'sightseeing days' involve 15,000+ steps; comfortable shoes aren't optional",
+    "Not booking teamLab-style timed-entry attractions weeks ahead — same applies to the Gion Maiko evening and popular ryokans in sakura season",
+    "Talking loudly or taking calls on trains — a bigger faux pas in Japan than almost anywhere else you've traveled",
+    "Assuming English is widely spoken — it's improving in tourist areas, but Google Translate's camera mode will save you constantly, especially reading menus and signs",
+    "Ignoring the 'stand left/right' escalator rule for your city — locals notice, and it's an easy way to instantly blend in better",
+    "Overpacking for the cold and underestimating how much you'll layer down by afternoon — March swings from cold mornings to mild afternoons"
+  ]
+};
+
+const MONEY_SAVING_TIPS = [
+  {cat:"Transport", tips:[
+    "Buy the Hakone Freepass instead of paying for the ropeway and Lake Ashi cruise separately",
+    "Get the Kansai Thru Pass for your Osaka/Kyoto/Nara stretch — unlimited subway plus some attraction discounts",
+    "Compare a JR Pass against buying individual Shinkansen tickets before committing — with your route, it may or may not be worth it; do the math for your exact legs",
+    "Use the IC card for everything small (buses, konbini, vending machines) instead of carrying loose change"
+  ]},
+  {cat:"Food", tips:[
+    "Order the lunch set (teishoku/ランチセット) instead of dinner at the same restaurants — often 30–40% cheaper for a similar meal",
+    "Convenience store (konbini) meals are genuinely good in Japan, not a last resort — onigiri, bento, and hot food are cheap, fast, and quality-checked",
+    "Tap water is potable everywhere — skip buying bottled water and refill instead",
+    "Department store basement food halls (depachika) sell high-quality food at a discount right before closing"
+  ]},
+  {cat:"Attractions", tips:[
+    "Several of your best days are free or near-free: Fushimi Inari, Meiji Jingu grounds, Arashiyama Bamboo Grove, Nara Park, the Philosopher's Path",
+    "Skip the optional Gion Maiko evening (~¥8,000–12,000) if budget is tight — the tea ceremony without kimono (~¥3,500–4,500) still gives you the experience for far less",
+    "Book Klook/GetYourGuide well ahead — early-bird pricing is common on tours and passes, and prices climb as dates approach in sakura season"
+  ]},
+  {cat:"Shopping", tips:[
+    "Look for the \"Tax-Free\" sign and show your passport at checkout — 10% off immediately, no separate refund process",
+    "Don Quijote and Matsumoto Kiyoshi regularly have deeper discounts on skincare/snacks than department stores for the same items",
+    "Use the Japan Travel Discount Coupons app (in your Apps tab) before you shop, not after"
+  ]},
+  {cat:"Money & Currency", tips:[
+    "Avoid airport currency exchange counters — Wise or your bank card typically gets you a meaningfully better rate",
+    "Withdraw larger amounts less often from 7-Eleven ATMs (reliably accept foreign cards) rather than many small withdrawals with per-transaction fees"
+  ]}
+];
+
+function renderMistakes(){
+  const view = document.getElementById('mistakesView');
+  let html = `<h2 class="section-title">Common Mistakes to Avoid</h2>
+    <p class="section-sub">Split into what trips up Indian travelers specifically, and what trips up most first-time visitors generally.</p>`;
+  html += `<div class="info-card"><h3>🇮🇳 Common for Indian Travelers</h3>`;
+  MISTAKES_TO_AVOID.indian.forEach(m=> html += `<p class="dont">✕ ${m}</p>`);
+  html += `</div>`;
+  html += `<div class="info-card"><h3>🌍 Common in General</h3>`;
+  MISTAKES_TO_AVOID.general.forEach(m=> html += `<p class="dont">✕ ${m}</p>`);
+  html += `</div>`;
+  view.innerHTML = html;
+}
+
+function renderSavings(){
+  const view = document.getElementById('savingsView');
+  let html = `<h2 class="section-title">Money-Saving Tips</h2>
+    <p class="section-sub">Concrete, specific to your route — not generic budget-travel advice.</p>`;
+  MONEY_SAVING_TIPS.forEach(c=>{
+    html += `<div class="info-card"><h3>${c.cat}</h3>${c.tips.map(t=>`<p class="do">✓ ${t}</p>`).join('')}</div>`;
+  });
+  view.innerHTML = html;
+}
+
+function renderEmergency(){
+  const view = document.getElementById('emergencyView');
+  let html = `<h2 class="section-title">Emergency Contacts</h2>
+    <p class="section-sub">Save these to your phone before you fly — don't rely on data access in the moment you'd need them.</p>`;
+  html += `<div class="info-card"><h3>Japan-Wide</h3>`;
+  EMERGENCY_CONTACTS.japan_general.forEach(c=>{
+    html += `<p style="margin-top:8px;"><strong>${c.label}:</strong> <a href="tel:${c.number.replace(/[^0-9+]/g,'')}" style="color:var(--indigo); font-weight:700;">${c.number}</a><br><span style="font-size:12px; color:var(--ink-soft);">${c.note}</span></p>`;
+  });
+  html += `</div>`;
+  html += `<div class="info-card"><h3>Indian Embassy & Consulate</h3>`;
+  EMERGENCY_CONTACTS.indian_missions.forEach(c=>{
+    html += `<p style="margin-top:8px;"><strong>${c.label}:</strong> <a href="tel:${c.number.replace(/[^0-9+]/g,'')}" style="color:var(--indigo); font-weight:700;">${c.number}</a><br><span style="font-size:12px; color:var(--ink-soft);">${c.note}</span></p>`;
+  });
+  html += `</div>`;
+  html += `<div class="info-card" style="border-color:var(--gold);"><h3>Before You Go</h3>
+    <p>• Save all of these as phone contacts before departure, labeled clearly (e.g. "JAPAN - Police", "JAPAN - Indian Embassy Emergency")</p>
+    <p style="margin-top:6px;">• Screenshot this page too, in case you have no signal when you need it</p>
+    <p style="margin-top:6px;">• Your ryokan/hotel front desk can also call on your behalf and translate if needed — don't hesitate to ask them first for anything non-critical</p>
+  </div>`;
+  view.innerHTML = html;
+}
+
+function renderBloom(){
+  const view = document.getElementById('bloomView');
+  let html = `<h2 class="section-title">Bloom Season Guide</h2>
+    <p class="section-sub">2027 forecasts put Tokyo, Kyoto and Osaka blooming last week of March into the first week of April — right in your travel window. Tap a link below to open live photos or videos for that spot.</p>`;
+  BLOOM_SPOTS.forEach(s=>{
+    html += `<div class="info-card">
+      <p class="area">${s.day}</p>
+      <h3>${s.name}</h3>
+      <p><strong>Bloom timing:</strong> ${s.bloom}</p>
+      <p><strong>Crowd level:</strong> ${s.crowd}</p>
+      <p style="margin-top:8px; display:flex; flex-wrap:wrap; gap:10px;">
+        <a href="${imgSearch(s.name + ' cherry blossom sakura')}" target="_blank" style="color:var(--indigo); font-weight:700;">📷 Photos →</a>
+        <a href="${ytSearch(s.name + ' cherry blossom sakura')}" target="_blank" style="color:var(--sakura-deep); font-weight:700;">▶ English videos →</a>
+        <a href="${ytSearch('Japan Tamil Bros ' + s.name)}" target="_blank" style="color:#B4893A; font-weight:700;">▶ Tamil videos →</a>
+        <a href="${ytSearch(s.name + ' Malayalam ജപ്പാൻ യാത്ര')}" target="_blank" style="color:var(--leaf); font-weight:700;">▶ Malayalam videos →</a>
+      </p>
+    </div>`;
+  });
+  html += `<div class="info-card" style="border-color:var(--gold);"><h3>🗾 Golden Route Overview</h3>
+    <p>Your 14 days follow Japan's classic "Golden Route": <strong>Tokyo → Yokohama → Mt Fuji/Hakone → Kyoto → Osaka → Hiroshima</strong>. Mito (Day 4, plum blossoms) and Nara (Day 11) are side detours nested inside the Tokyo and Kyoto legs — the core spine stays intact.</p>
+  </div>`;
+  html += `<div class="info-card"><h3>General Trip Resources</h3>
+    <p><a href="https://www.japan-guide.com/" target="_blank" style="color:var(--indigo); font-weight:700;">japan-guide.com →</a><br><span style="font-size:12px; color:var(--ink-soft);">One of the most reliable independent English-language references for Japan travel — good for double-checking opening hours, transit details, and seasonal info as your trip gets closer.</span></p>
+    <p style="margin-top:10px;"><a href="https://youtu.be/2yAr36a7Lmw" target="_blank" style="color:var(--indigo); font-weight:700;">General trip video →</a><br><span style="font-size:12px; color:var(--ink-soft);">Shared by you — I wasn't able to load its title or content to describe what's in it, so take a look yourself when you get a chance.</span></p>
+  </div>`;
+  html += `<div class="info-card"><h3>More from japan-guide.com</h3>
+    <p><a href="https://www.japan-guide.com/e/e2196.html" target="_blank" style="color:var(--indigo); font-weight:700;">Money in Japan →</a><br><span style="font-size:12px; color:var(--ink-soft);">Currency, ATMs, cash culture — pairs well with your Budget tab</span></p>
+    <p style="margin-top:8px;"><a href="https://www.japan-guide.com/e/e622.html" target="_blank" style="color:var(--indigo); font-weight:700;">Etiquette in Japan →</a><br><span style="font-size:12px; color:var(--ink-soft);">Second opinion alongside your Info tab's own etiquette section</span></p>
+    <p style="margin-top:8px;"><a href="https://www.japan-guide.com/e/e2278.html" target="_blank" style="color:var(--indigo); font-weight:700;">Takkyubin (Luggage Delivery) →</a><br><span style="font-size:12px; color:var(--ink-soft);">Useful given your 6 city changes — forward your main suitcase ahead instead of hauling it through every Shinkansen transfer</span></p>
+    <p style="margin-top:8px;"><a href="https://www.japan-guide.com/e/e2025_temple_lodgings.html" target="_blank" style="color:var(--indigo); font-weight:700;">Temple Lodging (Shukubo) →</a><br><span style="font-size:12px; color:var(--ink-soft);">A monastery-stay alternative to the ryokan, if you ever want to compare experiences</span></p>
+    <p style="margin-top:8px;"><a href="https://www.japan-guide.com/e/e2025_capsule_hotels.html" target="_blank" style="color:var(--indigo); font-weight:700;">Capsule Hotels →</a><br><span style="font-size:12px; color:var(--ink-soft);">A genuinely cheap accommodation option if any single night needs trimming from your Budget tab</span></p>
+  </div>`;
+  html += `<div class="info-card" style="border-color:var(--danger);"><h3>⚠️ These Links Got Cut Off</h3>
+    <p>A few from your list ended in "..." so I couldn't add them without guessing — send me the full URLs and I'll drop them in:</p>
+    <p style="margin-top:6px;">• Countries exempt from visa (mofa.go.jp)</p>
+    <p>• Haneda Airport, Narita Airport, Osaka Airport (KIX) guides</p>
+    <p>• "Where to go" — website & community forum</p>
+    <p>• Domestic Air Travel, Highway Buses, Driving in Japan</p>
+  </div>`;
+  html += `<div class="info-card"><h3>Friend's Shared Guide</h3>
+    <p>A Kyoto day trip guide shared by your friend in Japan.</p>
+    <p style="margin-top:6px;"><a href="https://chatgpt.com/share/6a9cc1af-4a80-83e8-9471-b8e0dbf0e27e" target="_blank" style="color:var(--indigo); font-weight:700;">Open Kyoto Day Trip Guide →</a></p>
+  </div>`;
+  html += `<div class="info-card"><h3>Sagano Romantic Train vs Hozugawa River Boat</h3>
+    <p><strong>Sagano Romantic Train — INCLUDE.</strong> Now added to Day 10, right after Tenryu-ji. It's a 25-min vintage open-air train along the Hozugawa gorge, ¥620, all seats reserved. In bloom season the route runs through a tunnel of cherry blossoms — genuinely worth it, and cheap. Reserve early; it doesn't run on Wednesdays (except holidays).</p>
+    <p style="margin-top:8px;"><strong>Hozugawa River Boat Ride — YOUR CALL, not added by default.</strong> A beautiful 2-hour traditional boat ride back down the same river (¥4,100), usually paired with the train (train one way, boat the other). It's lovely, but 2 hours doesn't fit into Day 10 alongside Kinkaku-ji and Nijo Castle. If you want it, the clean trade-off is: skip Nijo Castle that day and take the boat back from Kameoka instead of the return train.</p>
+  </div>`;
+  html += `<div class="info-card"><h3>A Note on the Malayalam & Tamil Links</h3>
+    <p><strong>Tamil:</strong> Japan Tamil Bros (@JapanTamilBros) is a real, established channel — 396K+ subscribers, 300M+ total views — so the Tamil links above search their channel specifically for each location.</p>
+    <p style="margin-top:6px;"><strong>Malayalam:</strong> I couldn't verify a specific, established Malayalam channel dedicated to Japan sakura travel, so rather than guess, each Malayalam link opens a live YouTube search for that spot instead.</p>
+    <p style="margin-top:6px;">For English content, the Abroad in Japan, Paolo fromTOKYO, and Samuel and Audrey channels (from your 日本語/Trip research earlier) all have strong sakura-season coverage — worth adding their names to the search if you want their videos specifically.</p>
+  </div>`;
+  view.innerHTML = html;
+}
+
+const RELAXED_ADJUSTMENTS = {
+  intro: "Here's what actually changed to make this more relaxed, without cutting any must-see location:",
+  holiday_note: "Mar 21, 2027 (Sunday) is Vernal Equinox Day, a Japanese public holiday, observed the following day, Mon Mar 22. That creates an unavoidable 3-day holiday weekend (Sat–Mon) right in the middle of your Kyoto days — Japanese locals get Mon off too, so temples are busier than a normal Monday.",
+  changes: [
+    "Day 5 (Yokohama) trimmed — dropped the Landmark Tower deck (redundant with Shibuya Sky) and added a genuinely free afternoon/evening back in Tokyo with zero plans.",
+    "Swapped Day 11 and Day 12 — Nara now falls on the holiday Monday (Mar 22) since its deer park is spacious and absorbs holiday crowds far better than a single-path temple. Ginkaku-ji and the Philosopher's Path moved to Tuesday (Mar 23), a genuine weekday, which is much calmer for that spot.",
+    "Day 11 now ends with a second free, unscheduled block after returning from Nara — your second real rest window of the trip.",
+    "Day 10 (Arashiyama & Kinkaku-ji) unfortunately still lands on Sun Mar 21 — the holiday itself — because it's boxed in between Fushimi Inari (Sat) and the Nara swap (Mon). This is now flagged red in your Plan tab as the one day to go in with lower expectations and more patience."
+  ]
+};
+
+const TRIP_ASSESSMENT = {
+  feel: "Feasible, yes — this itinerary hits everything a first-time visitor should see, and Japan is genuinely one of the safest countries in the world for a solo woman traveling alone. But honestly: it's an ambitious, active pace rather than a relaxed one. You've got several 6:30-7am starts (Fushimi Inari), one full single-day round trip to Hiroshima/Miyajima, city changes every 2-4 days, and — if you add Kanazawa and Ine/Miyama — even less breathing room. It's very doable for someone comfortable with fast-paced travel, but if 'relaxed' matters more than 'comprehensive,' consider trimming one city or building in a genuine do-nothing afternoon.",
+  bloom_risk: "Your new dates (Mar 12–26, 2027) sit about a week earlier than your original plan. 2027 forecasts have Tokyo starting to bloom around Mar 24 and Kyoto around Mar 27 — meaning your Kyoto days (roughly Mar 19–23 in this timeline) could land BEFORE peak sakura there. Tokyo may just be starting by the tail end of your trip. Kairakuen's plum blossoms (Day 4) are unaffected — that season runs mid-Feb to late March. If sakura in Kyoto specifically is a priority, shifting the whole trip a week later would help; if not, this is still a beautiful time to visit."
+};
+
+const VISA_CORRECTED = {
+  note: "Correction from earlier: since you reside in Dubai, you do NOT apply via VFS India — you apply directly through the Consulate-General of Japan in Dubai (28th Floor, Dubai World Trade Center, Rashid Tower), since Dubai residents fall under its jurisdiction (Abu Dhabi/Al Ain residents use the Embassy in Abu Dhabi instead).",
+  fee: "Visa fee for Indian passport holders: AED 30 for single/multiple entry (AED 5 for transit) — official consulate fee, far less than the ₹1,250 VFS estimate given earlier.",
+  processing: "Official minimum processing is about 1 week (can extend depending on Japanese holidays or extra document checks). The consulate will NOT accept an application if your flight is within 2 weeks of the application date.",
+  ramadan: "Ramadan 2027 is expected to fall roughly early Feb to early March — during Ramadan the consulate shortens its hours (8:00–11:00 for applications instead of the usual longer window). Worth applying just before Ramadan starts, or building in extra time if you apply during it.",
+  timeline: "For a Mar 12, 2027 departure: aim to apply in mid-to-late January 2027. That's comfortably more than 2 weeks out, avoids the Ramadan hour crunch, and leaves buffer if they request additional documents.",
+  agent: "You mentioned preferring Al Hind in Dubai for this — that's a reasonable route if they handle Japan visa submissions; just confirm their current fee and turnaround directly, since I can't verify a specific agency's process."
+};
+
+const FLIGHT_TIMING_NOTE = "For the best fares on a March 2027 trip, the general rule is to book international flights 3-4 months ahead — so aim to book by late November to December 2026. Sakura season (which your dates edge into) pushes demand and prices up the closer you get to travel, so earlier booking matters more than usual this time. Set fare alerts on Skyscanner or Google Flights now so you can catch a dip.";
+
+function renderNotes(){
+  const view = document.getElementById('notesView');
+  const d = DAYS.find(x=>x.n===activeDay);
+  let html = `<div class="info-card"><h3>How This Plan Feels — Honestly</h3><p>${TRIP_ASSESSMENT.feel}</p></div>`;
+  html += `<div class="info-card"><h3>🟠🔴 Japan Holiday During Your Trip</h3><p>${RELAXED_ADJUSTMENTS.holiday_note}</p></div>`;
+  html += `<div class="info-card"><h3>What I Adjusted for a More Relaxed Pace</h3><p>${RELAXED_ADJUSTMENTS.intro}</p>${RELAXED_ADJUSTMENTS.changes.map(c=>`<p style="margin-top:6px;">• ${c}</p>`).join('')}</div>`;
+  html += `<div class="info-card"><h3>⚠️ Bloom Timing with Your New Dates</h3><p>${TRIP_ASSESSMENT.bloom_risk}</p></div>`;
+  html += `<div class="info-card"><h3>Visa — Corrected for Dubai Residency</h3>
+    <p>${VISA_CORRECTED.note}</p>
+    <p style="margin-top:6px;">${VISA_CORRECTED.fee}</p>
+    <p style="margin-top:6px;">${VISA_CORRECTED.processing}</p>
+    <p style="margin-top:6px; color:var(--danger); font-weight:700;">${VISA_CORRECTED.ramadan}</p>
+    <p style="margin-top:6px; font-weight:700;">${VISA_CORRECTED.timeline}</p>
+    <p style="margin-top:6px; font-style:italic;">${VISA_CORRECTED.agent}</p>
+  </div>`;
+  html += `<div class="info-card"><h3>Best Time to Book Flights</h3><p>${FLIGHT_TIMING_NOTE}</p></div>`;
+  html += `<div class="info-card"><h3>eSIM — Buy Before You Fly</h3><p>Recommended: Airalo "Moshi Moshi" Japan eSIM, 20GB/30 days, ~$26 (~₹2,300 / AED 95) — covers your full 14 days with margin. Install it while still on Dubai wifi, activate on landing. If Hakone/Kawaguchiko/Miyajima's rural coverage matters more to you than convenience, Ubigi (runs on DOCOMO) is the stronger alternative — full comparison is in your Apps tab.</p></div>`;
+  html += `<div class="card"><p class="place">Day ${d.n} · ${d.place}</p><h2>${d.title}</h2>
+    <div class="notes-box"><span class="label">Your notes for this day</span>
+    <textarea id="noteArea" placeholder="Booking codes, reservations, ideas...">${notes[d.n]||''}</textarea></div></div>`;
+  view.innerHTML = html;
+  const area = document.getElementById('noteArea');
+  area.oninput = ()=>{ notes[d.n] = area.value; saveNotes(); };
+}
+
+
+const TRIP_START = new Date('2027-03-12T00:00:00+09:00');
+const VIEW_IDS = {today:'todayView',itinerary:'itineraryView',flights:'flightsView',stays:'staysView',trains:'trainsView',tickets:'ticketsView',food:'foodView',bloom:'bloomView',ryokan:'ryokanView',packing:'packingView',shopping:'shoppingView',japanese:'japaneseView',flightVisa:'flightVisaView',info:'infoView',notes:'notesView',budget:'budgetView',outfits:'outfitView',apps:'appsView',emergency:'emergencyView',mistakes:'mistakesView',savings:'savingsView'};
+const ROUTES = {today:'today',itinerary:'trail',flights:'flights',stays:'stays',trains:'trains',tickets:'tickets',food:'eats',bloom:'bloom',ryokan:'ryokan',packing:'pack',shopping:'shop',japanese:'nihongo',flightVisa:'visa',info:'info',notes:'notes',budget:'budget',outfits:'outfits',apps:'apps',emergency:'sos',mistakes:'mistakes',savings:'save'};
+
+/* ---------- data for new tabs ---------- */
+const MMT = (it)=>`https://www.makemytrip.com/flight/search?itinerary=${it}&tripType=O&paxType=A-1_C-0_I-0&intl=true&cabinClass=E`;
+const FLIGHT_CARDS = [
+  {tag:'OUTBOUND · EMIRATES', title:'Emirates EK 312 · Dubai (DXB) → Tokyo Haneda (HND)', date:'Fri 12 Mar 2027 · departs 08:20 Dubai time → lands 22:30 Japan time', body:'Direct, 9 hr 10 min, Boeing 777, daily. This is the timing on the Emirates schedule page. Because you land at 10:30 PM, your first night is at the airport hotel and Day 1 is just the flight.',
+    note:'I could not open MakeMyTrip itself, so please confirm this time and the fare there when you book. Airline schedules can shift by a few minutes.',
+    links:[['Check fare on MakeMyTrip →',MMT('DXB-HND-12/03/2027')],['Emirates schedule',"https://www.emirates.com/english/destinations/DXB/HND/flights-from-dubai-to-tokyo-haneda"]]},
+  {tag:'RETURN · EMIRATES · HEADS UP', title:'Emirates EK 313 · Haneda → Dubai', date:'Departs 00:05, just after midnight', body:'EK 313 leaves Haneda at 00:05, which means the night of Thu 25 Mar into Fri 26 Mar, and lands in Dubai at 06:55. To catch it you would be at Haneda by about 9 PM on the 25th, so Day 14 would end earlier: leave Osaka by about 3–4 PM and skip the last hotel night.',
+    note:'Tell me if you want me to rework Day 14 and the stay for this flight.', links:[['Search return on MakeMyTrip →',MMT('HND-DXB-26/03/2027')]]},
+  {tag:'OUTBOUND · FASTEST ONE-STOP', title:'Qatar Airways · Dubai → Doha → Tokyo Haneda', date:'Fri 12 Mar 2027', body:'About 12 hr 35 min door to door on the sample fare I found, the shortest one-stop option. Dubai to Doha is a short hop, then the long leg to Haneda, so the layover is the part to keep short. Pick a flight with a layover under 2–3 hours.',
+    note:'Sample fare I saw: about £736 one way for a December date. That is a different date from yours, so treat it only as a rough guide. Your real fare for 12 Mar appears on MakeMyTrip.',
+    links:[['Search on MakeMyTrip →',MMT('DXB-HND-12/03/2027')]]},
+  {tag:'OUTBOUND · GOOD VALUE', title:'Singapore Airlines · Dubai → Singapore → Tokyo Haneda', date:'Fri 12 Mar 2027', body:'About 14 hr 45 min in total. Very comfortable airline, and Changi is an easy airport for a solo traveller. Slightly longer than Qatar.',
+    note:'Sample fare seen: about £473 one way for a January date. Rough guide only.',
+    links:[['Search on MakeMyTrip →',MMT('DXB-HND-12/03/2027')]]},
+  {tag:'OUTBOUND · CHEAPEST', title:'Air India · Dubai → Delhi or Mumbai → Tokyo Haneda', date:'Fri 12 Mar 2027', body:'Journey times range from about 13 hr 10 min up to more than 28 hours depending on the flight, so only choose one with a short connection. Cheapest of the three, but check the layover length before you book.',
+    note:'Cheapest sample seen: about £242 one way, but that one took 28 hr 20 min. A faster Air India flight will cost more.',
+    links:[['Search on MakeMyTrip →',MMT('DXB-HND-12/03/2027')]]},
+  {tag:'RETURN · SINGLE STOP', title:'Tokyo Haneda → Doha / Singapore → Dubai', date:'Fri 26 Mar 2027 (morning)', body:'Same idea in reverse. Qatar Airways via Doha is usually the shortest, Singapore Airlines the most comfortable. Choose a morning departure so you reach Dubai the same evening.',
+    note:'Fares for the return were not visible to me. Compare them on MakeMyTrip.',
+    links:[['Search return on MakeMyTrip →',MMT('HND-DXB-26/03/2027')]]},
+  {tag:'HOW TO FILTER ON MAKEMYTRIP', title:'Get single-stop, fewer hours', date:'30 seconds', body:'1) Open the search link. 2) Under Stops, tick only “1 Stop”. 3) Sort by “Fastest” or Duration. 4) Under Layover, choose the shortest, ideally 1–3 hours. 5) Check the arrival time at Haneda: the plan assumes you arrive around midday on 12 Mar, so an evening arrival moves Day 1.',
+    note:'MakeMyTrip fares change daily, so set a price alert. I could not open live MakeMyTrip results from here, so no exact times or fares are shown.', links:[]},
+  {tag:'IF YOU CHANGE YOUR MIND', title:'Emirates direct', date:'About 9 hr 10 min', body:'Nonstop, the fastest overall, but the most expensive: about £862 one way in the sample I saw. Only worth it if the one-stop fares come out close.',
+    note:'', links:[['Search on MakeMyTrip →',MMT('DXB-HND-12/03/2027')]]}
+];
+const STAYS = [
+  {nights:'Fri 12 – Sat 13 Mar', n:1, area:'Haneda', hotel:'Villa Fontaine Grand Haneda Airport', q:'Villa Fontaine Grand Haneda Airport', ci:'2027-03-12', co:'2027-03-13', from:'Your quote: Haneda airport hotel', why:'Emirates EK 312 lands at 10:30 PM, so a hotel connected to the terminal means no late-night train with luggage.', tip:'Ask for a late check-in note when booking. Next morning you move to Shinjuku.'},
+  {nights:'Sat 13 – Thu 18 Mar', n:5, area:'Tokyo', hotel:'Hotel Listel Shinjuku', q:'Hotel Listel Shinjuku Tokyo', ci:'2027-03-13', co:'2027-03-18', from:'Your quote: Standard Single 15.96 m², non-smoking', why:'One base for Tokyo, Yokohama and the Mt Fuji day trip. Shinjuku station is the hub for the Fuji bus and Hakone trains.', tip:'Drop bags on the morning of 13 Mar and check in from about 3 PM. Haneda to Shinjuku is about 45–60 min.'},
+  {nights:'Thu 18 – Fri 19 Mar', n:1, area:'Hakone', hotel:'Ryokan with onsen (Fukuzumiro, Masutomi or Hakone Senkei)', q:'Hakone ryokan Fukuzumiro', ci:'2027-03-18', co:'2027-03-19', from:'See the Ryokan tab for the comparison', why:'One night is enough to enjoy the onsen and a kaiseki dinner without losing a full day.', tip:'Send the booking request now. Ask for a vegetarian or seafood-only dinner in advance, and skip the sake pairing. Pack a small overnight bag and send big luggage ahead.'},
+  {nights:'Fri 19 – Tue 23 Mar', n:4, area:'Kyoto', hotel:'Rhino Hotel Kyoto', q:'Rhino Hotel Kyoto', ci:'2027-03-19', co:'2027-03-23', from:'Your quote: Single or Twin 20 m², non-smoking (3 nights, extended to 4)', why:'Extended by one night for a relaxed Kyoto, Arashiyama and Nara, with no day of packing in the middle.', tip:'Kyoto at peak sakura sells out first. Book a free-cancellation room and keep an eye on it.'},
+  {nights:'Tue 23 – Thu 25 Mar', n:2, area:'Osaka', hotel:'Shin Osaka Washington Hotel Plaza', q:'Shin Osaka Washington Hotel Plaza', ci:'2027-03-23', co:'2027-03-25', from:'Your quote: Standard Single 15 m², non-smoking', why:'Right at Shin-Osaka, where the Shinkansen to Hiroshima and to Tokyo leaves. Dotonbori is about 15 min by subway.', tip:'Rooms are compact. Leave big bags at the hotel on the Hiroshima day.'},
+  {nights:'Thu 25 – Fri 26 Mar', n:1, area:'Haneda', hotel:'Villa Fontaine Grand Haneda Airport', q:'Villa Fontaine Grand Haneda Airport', ci:'2027-03-25', co:'2027-03-26', from:'Your quote: Haneda airport hotel', why:'Last night beside the terminal so the morning flight is a 5-minute walk instead of a 6 AM train.', tip:'The Osaka→Tokyo Shinkansen on Day 14 gets in around 10–11 PM, so eat dinner on the train.'}
+];
+const TRAINS = [
+  {day:2, leg:'Haneda → Shinjuku (Keikyu + JR)', fare:'~¥600–700', how:'Buy a Welcome Suica or Pasmo at the airport.'},
+  {day:4, leg:'Ueno → Mito (Joban Line Limited Express)', fare:'~¥2,500', how:'For Kairakuen. Reserve at the JR ticket machine.'},
+  {day:6, leg:'Shinjuku → Kawaguchiko (highway bus or Fuji Excursion)', fare:'~¥2,000–4,000', how:'The bus is the cheapest; reserve a seat online.'},
+  {day:7, leg:'Hakone Free Pass from Shinjuku (2 days)', fare:'~¥6,000', how:'Covers the Romancecar discount, ropeway, ship and buses.'},
+  {day:8, leg:'Odawara → Kyoto (Shinkansen Hikari/Kodama)', fare:'~¥12,000', how:'Sit on the E-seat side for Fuji. Luggage rule: oversize bags need a seat reservation.'},
+  {day:10, leg:'Sagano Romantic Train (Saga → Kameoka)', fare:'¥620', how:'Book 1 month ahead at the station or online.'},
+  {day:11, leg:'Kyoto → Nara (JR Miyakoji Rapid)', fare:'~¥720', how:'About 45 min. Same IC card works.'},
+  {day:12, leg:'Kyoto → Osaka (JR Special Rapid)', fare:'~¥580', how:'About 30 min.'},
+  {day:13, leg:'Shin-Osaka → Hiroshima return (Shinkansen) + Miyajima ferry', fare:'~¥21,000 + ¥200', how:'Fastest day trip. Ferry is a short hop from Miyajimaguchi.'},
+  {day:14, leg:'Shin-Osaka → Tokyo (Nozomi Shinkansen)', fare:'~¥14,700', how:'Reserve in SmartEX. Then train to Haneda.'}
+];
+const REGION_OF = p => /Fuji|Kawaguchi|Hakone/i.test(p)?'Fuji & Hakone':/Kyoto|Nara|Arashiyama/i.test(p)?'Kyoto & Nara':/Osaka|Hiroshima|Miyajima/i.test(p)?'Osaka & Hiroshima':'Tokyo area';
+const BOOK_AHEAD = /Shibuya Sky|Skytree|tea ceremony|Sagano|Miyajima|Hakone|kimono|Ropeway/i;
+let ticketFilter = 'All';
+
+function tripDayInfo(){
+  const jst = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date());
+  const t = new Date(jst+'T00:00:00+09:00');
+  const diff = Math.round((TRIP_START - t)/86400000);
+  return {diff, day: diff<=0 ? -diff+1 : null};
+}
+function wIcon(c){ if(c===0) return '☀️'; if(c<=2) return '🌤️'; if(c===3) return '☁️'; if(c<=48) return '🌫️'; if(c<=57) return '🌦️'; if(c<=67) return '🌧️'; if(c<=77) return '🌨️'; if(c<=82) return '🌧️'; return '⛈️'; }
+const WX_CITIES = [['Tokyo',35.68,139.69],['Kyoto',35.01,135.77],['Osaka',34.69,135.50],['Hiroshima',34.39,132.46]];
+let wxCache = null;
+async function loadWx(){
+  const box = document.getElementById('wxGrid'); if(!box) return;
+  try{
+    if(!wxCache || Date.now()-wxCache.t>600000){
+      const rs = await Promise.all(WX_CITIES.map(c=>fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=Asia%2FTokyo`).then(r=>r.json())));
+      wxCache = {t:Date.now(), rs};
+    }
+    const info = tripDayInfo(); const dd = info.day && DAYS.find(x=>x.n===info.day); const focus = dd ? dd.place : '';
+    box.innerHTML = wxCache.rs.map((r,i)=>{ const c=r.current, d=r.daily; return `<div class="wx ${focus.indexOf(WX_CITIES[i][0])>=0?'focus':''}"><div class="city">${WX_CITIES[i][0]}</div><div class="t">${wIcon(c.weather_code)} ${Math.round(c.temperature_2m)}°C</div><div class="m">Feels ${Math.round(c.apparent_temperature)}° · wind ${Math.round(c.wind_speed_10m)} km/h<br>Today ${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])}° · rain ${d.precipitation_probability_max[0]}%</div></div>`; }).join('');
+  }catch(e){ box.innerHTML = '<div class="info-card" style="grid-column:1/-1"><p>Live weather loads when you are online. Typical mid-to-late March: highs 12–16°C, lows 3–7°C, light rain some days. Pack layers.</p></div>'; }
+}
+function tickClock(){
+  const j=document.getElementById('clkJ'), d=document.getElementById('clkD'); if(!j||!d) return;
+  const f=tz=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());
+  j.textContent=f('Asia/Tokyo'); d.textContent=f('Asia/Dubai');
+}
+function renderToday(){
+  const v=document.getElementById('todayView'); const info=tripDayInfo();
+  let head, dayCard='';
+  if(info.diff>0){ head=`<div class="lbl">Your trip begins in</div><div class="big">${info.diff} days</div><div class="lbl" style="margin-top:4px">Fri 12 Mar 2027 · Dubai → Tokyo Haneda</div>`; }
+  else if(info.day && info.day<=15){ head=`<div class="lbl">Today</div><div class="big">Day ${info.day} of your journey</div>`; }
+  else { head=`<div class="lbl">Your journey</div><div class="big">Complete. Welcome home.</div>`; }
+  const dd = info.day ? DAYS.find(x=>x.n===info.day) : DAYS[0];
+  if(dd){ dayCard=`<div class="card"><p class="place">${info.day?'Today':'Day 1 preview'} · Day ${dd.n} · ${dd.place} · ${dd.dow}</p><h2>${dd.title}</h2><ul class="steps">${dd.items.map(it=>`<li><span class="dot"></span><span class="time">${it.time}</span><label>${it.text}</label>${it.note?`<span class="note">${it.note}</span>`:''}${it.cost?`<span class="cost">${it.cost}</span>`:''}</li>`).join('')}</ul></div>`; }
+  v.innerHTML=`<div class="live-hero">${head}<div class="clock-row"><div><span class="lbl">Japan</span><b id="clkJ">--:--:--</b></div><div><span class="lbl">Dubai</span><b id="clkD">--:--:--</b></div></div></div>
+  <h2 class="section-title">Live weather in Japan</h2><p class="section-sub">Right now in your four main cities (live when you are online).</p>
+  <div class="wx-grid" id="wxGrid"><div class="wx"><div class="m">Loading…</div></div></div>
+  <div class="info-card"><h3>🌸 Sakura check</h3><p>Typical bloom: Tokyo and Kyoto roughly 22–30 March, so your 12–26 Mar window can be just before peak. Check the live forecast the week before you fly.</p><a class="btn-link alt" target="_blank" rel="noopener" href="https://www.japan-guide.com/sakura/">Live sakura forecast →</a></div>
+  <div class="info-card"><h3>March climate</h3><p>Highs 12–16°C, lows 3–7°C, light rain some days, cedar pollen in the air. Layers, a scarf and a mask are your friends.</p></div>
+  ${dayCard}`;
+  if(!info.day){ v.insertAdjacentHTML('afterbegin', ''); const hero=v.querySelector('.live-hero'); hero.insertAdjacentHTML('afterend', flightBoxHtml()); bindFlight(v); }
+  tickClock(); loadWx();
+}
+function renderFlights(){
+  const v=document.getElementById('flightsView');
+  v.innerHTML=`<h2 class="section-title">Flights · single stop, fewer hours</h2><p class="section-sub">Departure Fri 12 Mar 2027 from Dubai, one stop only. Live fares sit on MakeMyTrip, so use the buttons for today’s price.</p>`+FLIGHT_CARDS.map(c=>`<div class="info-card"><span class="pill-tag">${c.tag}</span><h3>${c.title}</h3><p><b>${c.date}</b></p><p>${c.body}</p><p style="color:var(--ink-soft);font-style:italic">${c.note}</p>${c.links.map((l,i)=>`<a class="btn-link ${i?'alt':''}" target="_blank" rel="noopener" href="${l[1]}">${l[0]}</a>`).join('')}</div>`).join('');
+}
+const STAY_EXTRA = {
+  'Hotel Listel Shinjuku Tokyo': {direct:(ci,co)=>`https://hotels.com/ho310443/listel-shinjuku-hotel-tokyo-tokyo-japan?chkin=${ci}&chkout=${co}&rm1=a1`, dl:'Hotels.com page', cheap:'Shinjuku, Tokyo', chains:'Tokyu Stay, Sotetsu Fresa Inn, Toyoko Inn, APA'},
+  'Rhino Hotel Kyoto': {direct:(ci,co)=>`https://in.hotels.com/ho615114592/rhino-hotel-kyoto-kyoto-japan?chkin=${ci}&chkout=${co}&rm1=a1`, dl:'Hotels.com page', cheap:'Kyoto Station, Kyoto', chains:'Sotetsu Fresa Inn, Toyoko Inn, APA, Mitsui Garden'},
+  'Shin Osaka Washington Hotel Plaza': {direct:(ci,co)=>`https://www.booking.com/hotel/jp/shin-osaka-washington-plaza.html?checkin=${ci}&checkout=${co}&group_adults=1&no_rooms=1`, dl:'Booking.com page', cheap:'Shin-Osaka Station, Osaka', chains:'Toyoko Inn, APA, Sotetsu Fresa Inn'},
+  'Villa Fontaine Grand Haneda Airport': {direct:(ci,co)=>`https://www.booking.com/hotel/jp/villa-fontaine-grand-haneda-airport.html?checkin=${ci}&checkout=${co}&group_adults=1&no_rooms=1`, dl:'Booking.com page', cheap:'Haneda Airport, Tokyo', chains:'Tokyu Stay, Toyoko Inn near Haneda'},
+  'Hakone ryokan Fukuzumiro': {direct:(ci,co)=>`https://www.booking.com/ryokans/city/jp/hakone.html?checkin=${ci}&checkout=${co}&group_adults=1&no_rooms=1`, dl:'Booking.com Hakone ryokans', cheap:'Hakone', chains:'see the mid-budget ryokans below'}
+};
+const RYOKAN_MID = [
+  {name:'Tōnosawa Ichinoyu Honkan', q:'Tonosawa Ichinoyu Honkan Hakone', note:'Best budget traditional stay. Old wooden building, onsen, kaiseki dinner.', inr:'₹9,500–24,000', aed:'AED 400–1,000'},
+  {name:'Hakone Pax Yoshino', q:'Hakone Pax Yoshino', note:'Budget friendly with modern comfort and a good onsen.', inr:'₹13,300–34,300', aed:'AED 555–1,430'},
+  {name:'Masutomi Ryokan', q:'Masutomi Ryokan Hakone', note:'Best traditional value. Classic tatami, yukata and onsen.', inr:'₹18,500–43,000', aed:'AED 820–1,700'},
+  {name:'Yaeikan', q:'Yaeikan Hakone', note:'Traditional and well placed for the Hakone loop. Strong onsen.', inr:'₹19,000–40,000', aed:'AED 850–1,750'}
+];
+function renderStays(){
+  const v=document.getElementById('staysView');
+  const bk=(q,ci,co,extra)=>`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}&checkin=${ci}&checkout=${co}&group_adults=1&no_rooms=1${extra||''}`;
+  const mp=q=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  const tot=STAYS.reduce((a,x)=>a+x.n,0);
+  v.innerHTML=`<h2 class="section-title">Stay plan · ${tot} nights</h2><p class="section-sub">Your TripSakana quote covered 9 nights (Tokyo 4, Kyoto 3, Osaka 2) for 19–28 Mar. This plan extends it to 14 nights for 12–26 Mar using the same hotels. Each stay has a direct booking link with your dates filled in, so the site shows live availability and the real price when you open it. I cannot see availability or prices from here.</p>`
+  +STAYS.map(x=>{ const e=STAY_EXTRA[x.q]||{}; return `<div class="info-card stay-card"><span class="pill-tag">${x.n} night${x.n>1?'s':''}</span><span class="pill-tag" style="background:#F1E6EA;color:#7A6670">${x.area}</span><h3 style="margin-top:6px">${x.hotel}</h3><p><b>${x.nights}</b></p><p>${x.from}</p><p>${x.why}</p><p style="color:var(--ink-soft);font-style:italic">${x.tip}</p>
+  ${e.direct?`<a class="btn-link" target="_blank" rel="noopener" href="${e.direct(x.ci,x.co)}">Book: ${e.dl} →</a>`:''}<a class="btn-link alt" target="_blank" rel="noopener" href="${bk(x.q,x.ci,x.co)}">Search Booking.com</a><a class="btn-link alt" target="_blank" rel="noopener" href="${mp(x.q)}">Map</a>
+  ${e.cheap?`<p style="margin-top:8px"><b>Cheaper, similar area:</b> <a target="_blank" rel="noopener" href="${bk(e.cheap,x.ci,x.co,'&order=price&nflt=review_score%3D80')}">Booking.com, rated 8+, lowest price first →</a><br><span style="font-size:11.5px;color:var(--ink-soft)">Reliable budget chains to look for: ${e.chains}</span></p>`:''}</div>`; }).join('')
+  +`<h2 class="section-title" style="margin-top:18px">♨️ Mid-budget Hakone ryokans</h2><p class="section-sub">Alternatives to Fukuzumiro for Thu 18 Mar (1 night). Prices per night, from your earlier comparison and approximate. They usually include dinner and breakfast. Open the link to see if 18 Mar is free and the live price.</p>`
+  +RYOKAN_MID.map(r=>`<div class="info-card stay-card"><h3>${r.name}</h3><p>${r.note}</p><p><b>${r.inr}</b> · ${r.aed}</p><a class="btn-link" target="_blank" rel="noopener" href="${bk(r.q,'2027-03-18','2027-03-19')}">Check availability on Booking.com →</a><a class="btn-link alt" target="_blank" rel="noopener" href="${mp(r.q)}">Map</a></div>`).join('')
+  +`<div class="info-card"><h3>Before you book</h3><p>The quote’s hotels came with “or equivalent” and its dates were 19–28 Mar, so ask Nipponasia to re-quote 12–26 Mar, or book the stays yourself with free cancellation. Sakura week is peak season: rooms and prices move fast.</p><p>Ask any ryokan in advance for a vegetarian or seafood-only dinner, and skip the sake pairing.</p><p>Luggage forwarding (Takkyubin) costs roughly ¥2,000–3,000 a bag and is worth it between Tokyo, Hakone and Kyoto.</p></div>`;
+}
+function renderTrains(){
+  const v=document.getElementById('trainsView');
+  v.innerHTML=`<h2 class="section-title">Trains & Pass</h2><p class="section-sub">Every leg in your plan. Fares are approximate, so confirm in Japan Transit Planner or NAVITIME before you go.</p>
+  <div class="info-card"><h3>🎫 Do you need a JR Pass?</h3><p>Probably not. Your three long Shinkansen rides (Odawara–Kyoto, Osaka–Hiroshima return, Osaka–Tokyo) add up to roughly ¥48,000, about the price of a 7-day JR Pass (about ¥50,000), and the pass cannot ride the fastest Nozomi. Point-to-point tickets plus a Suica or Pasmo IC card are simpler. Reserve seats in the SmartEX app.</p></div>`
+  +TRAINS.map(t=>`<div class="info-card"><span class="pill-tag">Day ${t.day}</span><b>${t.leg}</b><p style="margin-top:6px"><b>${t.fare}</b> · ${t.how}</p></div>`).join('');
+}
+function ticketRows(){ const out=[]; DAYS.forEach(d=>d.items.forEach(it=>{ if(it.cost) out.push({d,it,region:REGION_OF(d.place),book:BOOK_AHEAD.test(it.text)}); })); return out; }
+function renderTickets(){
+  const v=document.getElementById('ticketsView'); const all=ticketRows();
+  const f=['All','Tokyo area','Fuji & Hakone','Kyoto & Nara','Osaka & Hiroshima','Book ahead'];
+  const rows=all.filter(r=>ticketFilter==='All'||(ticketFilter==='Book ahead'?r.book:r.region===ticketFilter));
+  const sum=rows.reduce((a,r)=>{const m=r.it.cost.match(/¥([\d,]+)/); return a+(m?+m[1].replace(/,/g,''):0);},0);
+  v.innerHTML=`${bookingGuideHtml()}<h2 class="section-title">Tickets & Filter</h2><p class="section-sub">Every paid attraction in your plan.</p><div class="chips">${f.map(x=>`<button class="chip ${x===ticketFilter?'on':''}" data-f="${x}">${x}</button>`).join('')}</div>`
+  +rows.map(r=>`<div class="info-card"><span class="pill-tag">Day ${r.d.n} · ${r.d.dow}</span>${r.book?'<span class="pill-tag" style="background:#FCEEDD;color:#A5601C">Book ahead</span>':''}<h3 style="margin-top:6px">${r.it.text}</h3><p>${r.d.place} · ${r.it.time}</p><span class="cost" style="font-size:11px;background:var(--washi-deep);color:var(--danger);padding:2px 8px;font-weight:700">${r.it.cost}</span>${r.it.note?`<p style="color:var(--ink-soft);font-style:italic;margin-top:6px">${r.it.note}</p>`:''}</div>`).join('')
+  +`<div class="info-card"><p><b>${rows.length}</b> ticketed stops shown · about <b>¥${sum.toLocaleString()}</b> in listed entry fees.</p></div>`;
+  v.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ ticketFilter=b.dataset.f; renderTickets(); });
+}
+
+
+/* ---------- flight box, crowd outlook ---------- */
+let flightInfo = {no:'EK 312',dep:'2027-03-12T08:20',arr:'2027-03-12T22:30'};
+async function loadFlight(){ try{ const r=await window.storage.get('flight-info'); if(r) flightInfo=JSON.parse(r.value); }catch(e){} }
+async function saveFlight(){ try{ await window.storage.set('flight-info', JSON.stringify(flightInfo)); }catch(e){} }
+function fmtDT(v){ if(!v) return ''; const d=new Date(v); return d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function flightMsg(){
+  if(!flightInfo.dep && !flightInfo.arr) return 'Enter your flight once you have booked it. Times are shown exactly as you enter them (use local time at each airport).';
+  let m = `<b>${flightInfo.no||'Flight'}</b>: leaves Dubai ${fmtDT(flightInfo.dep)||'?'} → lands Haneda ${fmtDT(flightInfo.arr)||'?'}.`;
+  if(flightInfo.arr){ const h=new Date(flightInfo.arr).getHours();
+    m += h>=20 ? '<br>Night arrival: stay at the airport-connected hotel and start Day 2 with a slow breakfast.' : h>=16 ? '<br>Late arrival: treat Day 1 as check-in, a light dinner and rest. Everything on Day 1 shifts to Day 2 if needed.' : h<11 ? '<br>Early arrival: drop your bags at the hotel and add a gentle afternoon walk.' : '<br>Midday arrival matches the Day 1 plan below.'; }
+  return m;
+}
+function flightBoxHtml(){
+  return `<div class="info-card" id="fltBox"><h3>✈️ Your flight to Japan</h3><p id="fMsg">${flightMsg()}</p>
+  <label class="fld">Flight number<input id="fNo" placeholder="e.g. QR 1234" value="${flightInfo.no||''}"></label>
+  <label class="fld">Leaves Dubai (DXB), Dubai time<input id="fDep" type="datetime-local" value="${flightInfo.dep||''}"></label>
+  <label class="fld">Lands Tokyo Haneda (HND), Japan time<input id="fArr" type="datetime-local" value="${flightInfo.arr||''}"></label></div>`;
+}
+function bindFlight(root){
+  [['fNo','no'],['fDep','dep'],['fArr','arr']].forEach(([id,k])=>{ const el=root.querySelector('#'+id); if(el) el.onchange=()=>{ flightInfo[k]=el.value; saveFlight(); const m=root.querySelector('#fMsg'); if(m) m.innerHTML=flightMsg(); }; });
+}
+const CROWD_RULES = [
+  [/Senso-ji|Asakusa/i,3,'Before 8 AM or after 6 PM'],[/Skytree/i,3,'Book a timed slot; weekday mornings are calmest'],[/Imperial Palace/i,2,'Morning'],[/Tokyo Station/i,2,'Any time; photos are best early'],
+  [/Meiji Jingu/i,3,'Arrive around 8 AM'],[/Harajuku|Takeshita/i,4,'Before 11 AM'],[/Shibuya Sky/i,3,'Book the sunset slot in advance'],[/Shibuya Crossing/i,4,'Busiest 5–8 PM; the view from above is calmer'],
+  [/Nakameguro/i,4,'Before 9 AM or after dark'],[/Ginza/i,2,'Evenings are pleasant'],[/Kairakuen/i,3,'Weekday mornings; festival days are busier'],[/Akihabara/i,3,'Afternoon'],[/Shinjuku/i,3,'Evening'],
+  [/Yokohama|Minato Mirai|Chinatown/i,3,'Before lunch'],[/Chureito/i,4,'Sunrise or after 4 PM'],[/Kawaguchi/i,3,'Morning for clear views'],[/Hakone|Ropeway|Owakudani/i,3,'Ropeway queues peak 10 AM–2 PM, so go early'],
+  [/Nishiki/i,3,'Before 11 AM'],[/Kiyomizu/i,4,'Arrive by 7:30 AM'],[/Fushimi Inari/i,4,'Before 8 AM or after 5 PM'],[/Arashiyama|Bamboo/i,4,'Before 8 AM'],[/Togetsukyo/i,3,'Early morning'],[/Tenryu/i,3,'At opening'],
+  [/Sagano/i,3,'Book ahead; the first train is calmest'],[/Kinkaku/i,4,'Be there at opening'],[/Nijo/i,2,'Afternoon'],[/Nara|Todai-ji|Deer/i,4,'Before 10 AM'],[/Ginkaku/i,3,'At opening'],[/Philosopher/i,3,'Morning'],
+  [/Pontocho|Gion|Maiko/i,3,'Early evening, before 7 PM'],[/Miyajima|Itsukushima|Torii/i,4,'Arrive by 9 AM; check the tide for the torii'],[/Peace Memorial|A-Bomb/i,3,'Morning, to have quiet time'],[/Shukkeien/i,2,'Afternoon'],
+  [/Osaka Castle/i,3,'At opening'],[/Dotonbori/i,4,'After 8 PM is the liveliest; late afternoon is calmer'],[/Shinsaibashi|Amerikamura/i,3,'Weekday afternoon']
+];
+const LVL = ['','Low','Moderate','High','Very high'];
+function crowdLevel(base,d){ let l=base; if(d.crowd==='weekend') l+=1; if(d.crowd==='high') l+=2; return Math.min(4,l); }
+function addDayExtras(d, view){
+  let html='';
+  if(d.n===1) html += flightBoxHtml();
+  const rows=[]; const seen={};
+  d.items.forEach(it=>{ const r=CROWD_RULES.find(x=>x[0].test(it.text)); if(!r||seen[it.text]) return; seen[it.text]=1; rows.push([it,r]); });
+  if(rows.length){
+    html += `<div class="info-card"><h3>👥 Crowd outlook</h3><p style="font-size:11.5px;color:var(--ink-soft)">A prediction for ${d.dow}${d.crowd==='high'?' (public holiday)':d.crowd==='weekend'?' (weekend)':''}, based on the usual sakura-season pattern. Real live crowd levels only exist on the day, so tap “Live crowd” during your trip.</p>`
+    + rows.map(([it,r])=>{ const l=crowdLevel(r[1],d); return `<div class="crowd-row"><span class="lvl lvl${l}">${LVL[l]}</span><b>${it.text}</b><br><span style="color:var(--ink-soft);font-size:12px">Best time: ${r[2]}</span> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.text+' '+d.place+' Japan')}">Live crowd →</a></div>`; }).join('')+`</div>`;
+  }
+  view.insertAdjacentHTML('beforeend', html);
+  bindFlight(view);
+}
+const BOOKING_GUIDE = {
+  intro:'Most of your plan is self-guided and free, or you pay at the gate. Book ahead only where it saves a queue or gives you a guide. Prices on Klook and GetYourGuide are often close, so compare on your date before paying.',
+  klook:[
+    ['Day 1','Airport eSIM, set up before you fly (also see the Apps tab)'],['Day 2','Tokyo Skytree timed ticket'],['Day 3','Shibuya Sky, the sunset slot'],['Day 6','Tokyo to Kawaguchiko bus or Fuji Excursion train, Fuji sightseeing bus'],['Day 7','Hakone Free Pass, ropeway and pirate ship'],['Day 9','Kimono rental in Kyoto, if you want it on a voucher'],['Day 10','Sagano Romantic Train, if listed for your date (otherwise buy at the station or the official site)']
+  ],
+  gyg:[
+    ['Day 2 or 3','Tokyo halal food walk or Asakusa guided walk, a good first-day solo option'],['Day 9','Small-group Fushimi Inari and Gion walking tour with an English guide'],['Day 10','Arashiyama half-day guided tour, if the holiday crowd feels like too much alone'],['Day 11','Nara half-day guided tour, for the deer park and Todai-ji context'],['Day 13','Hiroshima Peace Memorial and Miyajima guided tour, worth it for the history'],['Day 14','Osaka halal or street-food walk, to eat safely at Dotonbori']
+  ],
+  skip:['Shinkansen: use the SmartEX app or the station machines','IC card: Welcome Suica or Pasmo at the airport','Senso-ji, Meiji Jingu, most shrines and parks are free','Kyoto temples, Kairakuen and Hiroshima museum: pay at the gate']
+};
+function bookingGuideHtml(){
+  const g=BOOKING_GUIDE;
+  const rows=a=>a.map(x=>`<div class="crowd-row"><span class="pill-tag">${x[0]}</span>${x[1]}</div>`).join('');
+  return `<div class="info-card"><h3>🧭 Klook or GetYourGuide?</h3><p>${g.intro}</p></div>
+  <div class="info-card"><h3>Use Klook for transport and entry tickets</h3><p style="font-size:12px;color:var(--ink-soft)">Strong for Japan, with instant QR codes and cheap passes.</p>${rows(g.klook)}<a class="btn-link" target="_blank" rel="noopener" href="https://www.klook.com/en-IN/">Klook.com →</a></div>
+  <div class="info-card"><h3>Use GetYourGuide for guided tours and experiences</h3><p style="font-size:12px;color:var(--ink-soft)">Best when you want an English-speaking guide, a small group or free cancellation as a first-time solo traveller.</p>${rows(g.gyg)}<a class="btn-link" target="_blank" rel="noopener" href="https://www.getyourguide.com/">GetYourGuide.com →</a></div>
+  <div class="info-card"><h3>Do not buy on either</h3>${g.skip.map(x=>`<div class="crowd-row">${x}</div>`).join('')}</div>`;
+}
+/* ---------- navigation ---------- */
+const TABS = [
+  ['today','🌅',"Today’s Meguri",()=>'#today'],['itinerary','🌸','Meguri Trail',()=>DAYS.length+'D'],['flights','✈️','Flights',()=>FLIGHT_CARDS.length],['stays','🏨','Stays',()=>STAYS.length],['trains','🚆','Trains & Pass',()=>TRAINS.length],['tickets','🎟️','Tickets & Filter',()=>ticketRows().length],['food','🍜','Local Eats',()=>'味'],['bloom','🌷','Bloom',()=>BLOOM_SPOTS.length],['ryokan','♨️','Ryokan',()=>''],['packing','🎒','Pack',()=>''],['japanese','🗣️','日本語',()=>''],['info','ℹ️','Info',()=>''],['outfits','👗','Outfits',()=>''],['apps','📲','Apps',()=>''],['emergency','🚨','SOS',()=>''],['mistakes','🙅','Mistakes',()=>''],['savings','💡','Save ¥',()=>'']
+];
+const RENDER = {today:renderToday,itinerary:renderItinerary,flights:renderFlights,stays:renderStays,trains:renderTrains,tickets:renderTickets,food:renderFood,bloom:renderBloom,ryokan:renderRyokan,packing:renderPacking,shopping:renderShopping,japanese:renderJapanese,flightVisa:renderFlightVisa,info:renderInfo,notes:renderNotes,budget:renderBudget,outfits:renderOutfits,apps:renderApps,emergency:renderEmergency,mistakes:renderMistakes,savings:renderSavings};
+function buildNav(){
+  const nav=document.getElementById('topTabs');
+  nav.innerHTML=TABS.map(t=>{ const b=t[3](); return `<button class="tab-btn" data-tab="${t[0]}"><span class="ic">${t[1]}</span>${t[2]}${b!==''?`<span class="bd">${b}</span>`:''}</button>`; }).join('');
+  nav.querySelectorAll('.tab-btn').forEach(btn=>{ btn.onclick=()=>setTab(btn.dataset.tab); });
+  const th=document.getElementById('tabThumb');
+  const upd=()=>{ const w=nav.scrollWidth-nav.clientWidth; th.style.width=Math.max(15,nav.clientWidth/nav.scrollWidth*100)+'%'; th.style.left=(w>0? nav.scrollLeft/w*(100-parseFloat(th.style.width)):0)+'%'; };
+  nav.addEventListener('scroll',upd); window.addEventListener('resize',upd); upd();
+}
+function renderTabs(){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===activeTab));
+  Object.keys(VIEW_IDS).forEach(k=>{ document.getElementById(VIEW_IDS[k]).style.display = activeTab===k?'block':'none'; });
+  document.getElementById('dayRail').style.display = (activeTab==='itinerary'||activeTab==='notes') ? 'flex':'none';
+  const a=document.querySelector('.tab-btn.active'), nav=document.getElementById('topTabs');
+  if(a) nav.scrollTo({left:a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2, behavior:'smooth'});
+}
+function renderAll(){ renderRail(); renderTabs(); RENDER[activeTab](); }
+function setTab(t){ activeTab=t; try{ history.replaceState(null,'','#/'+ROUTES[t]); }catch(e){ location.hash='/'+ROUTES[t]; } renderAll(); window.scrollTo(0,0); }
+function tabFromHash(){ const r=(location.hash||'').replace('#/',''); return Object.keys(ROUTES).find(k=>ROUTES[k]===r && TABS.some(t=>t[0]===k)); }
+window.addEventListener('hashchange',()=>{ const t=tabFromHash(); if(t&&t!==activeTab) setTab(t); });
+
+/* ---------- banner ---------- */
+function bannerInit(){
+  const b=document.getElementById('banner');
+  b.querySelectorAll('.b-modes button').forEach(btn=>btn.onclick=()=>{ b.dataset.motion=btn.dataset.m; b.querySelectorAll('.b-modes button').forEach(x=>x.classList.toggle('on',x===btn)); });
+  const tick=()=>{ const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()); document.getElementById('bJst').textContent='● JST · '+t;
+    const i=tripDayInfo(); const dd=i.day&&DAYS.find(x=>x.n===i.day);
+    document.getElementById('bWhere').textContent = i.diff>0 ? `D-${i.diff} · Mar 12 · Now: Dubai` : (dd ? `Day ${i.day} · ${dd.dow} · Now: ${dd.place}` : 'Journey complete'); };
+  tick(); setInterval(tick,15000);
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.69&current=temperature_2m,weather_code&timezone=Asia%2FTokyo').then(r=>r.json()).then(r=>{ document.getElementById('bTemp').textContent=wIcon(r.current.weather_code)+' Tokyo '+Math.round(r.current.temperature_2m)+'°C'; }).catch(()=>{ document.getElementById('bTemp').textContent='🌸 Tokyo 12–16°C in March'; });
+}
+setInterval(tickClock,1000);
+(async function init(){ await loadState(); await loadFlight(); buildNav(); bannerInit(); activeTab = tabFromHash() || 'today'; renderAll(); })();
+</script>
+</body>
+</html>
